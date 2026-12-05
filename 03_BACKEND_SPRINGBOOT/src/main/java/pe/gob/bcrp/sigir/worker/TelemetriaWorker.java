@@ -3,6 +3,7 @@ package pe.gob.bcrp.sigir.worker;
 import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.context.annotation.Bean;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 import pe.gob.bcrp.sigir.domain.entity.EntidadFinanciera;
+import pe.gob.bcrp.sigir.monitoring.SigirMetricsService;
 import pe.gob.bcrp.sigir.repository.EntidadFinancieraRepository;
 import pe.gob.bcrp.sigir.service.IIncidenteService;
 
@@ -33,6 +35,12 @@ public class TelemetriaWorker {
     private final IIncidenteService incidenteService;
     private final RestTemplate restTemplate;
     private final ExecutorService executor;
+    private SigirMetricsService metricsService;
+
+    @Autowired(required = false)
+    public void setMetricsService(SigirMetricsService metricsService) {
+        this.metricsService = metricsService;
+    }
 
     public TelemetriaWorker(EntidadFinancieraRepository entidadRepository,
                             IIncidenteService incidenteService,
@@ -68,6 +76,7 @@ public class TelemetriaWorker {
 
     private void sondeoIndividual(EntidadFinanciera entidad) {
         String url = entidad.getUrlHealthcheck();
+        long inicioMs = System.currentTimeMillis();
         try {
             ResponseEntity<String> response = restTemplate.getForEntity(url, String.class);
             if (response.getStatusCode().is5xxServerError()) {
@@ -79,6 +88,10 @@ public class TelemetriaWorker {
             procesarFallaDetectada(entidad, "Timeout o Conexión Rechazada en API", ex.getMessage());
         } catch (Exception ex) {
             procesarFallaDetectada(entidad, "Excepción de Red Inesperada", ex.getMessage());
+        } finally {
+            if (metricsService != null) {
+                metricsService.registrarDuracionSondeoMs(System.currentTimeMillis() - inicioMs);
+            }
         }
     }
 

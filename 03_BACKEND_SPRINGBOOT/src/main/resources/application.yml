@@ -41,3 +41,32 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
     operations-sorter: method
+
+# Observabilidad, Salud y Métricas (Spring Boot Actuator + Micrometer Prometheus)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+  health:
+    ldap:
+      enabled: false
+  metrics:
+    tags:
+      application: sigir-bcrp-backend
+      normativa: circular-bcrp-0014-2023
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+
+info:
+  app:
+    name: SIGIR - BCRP
+    description: Sistema Integral de Gestión de Incidentes Regulatorios (Switch CCE)
+    version: 1.0.0
+    normativa: Circular BCRP N° 0014-2023

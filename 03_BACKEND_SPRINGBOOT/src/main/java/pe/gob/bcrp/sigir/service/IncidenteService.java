@@ -2,6 +2,7 @@ package pe.gob.bcrp.sigir.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,6 +13,7 @@ import pe.gob.bcrp.sigir.domain.entity.Incidente;
 import pe.gob.bcrp.sigir.domain.enums.EstadoIncidente;
 import pe.gob.bcrp.sigir.domain.enums.OrigenDeteccion;
 import pe.gob.bcrp.sigir.domain.enums.Severidad;
+import pe.gob.bcrp.sigir.monitoring.SigirMetricsService;
 import pe.gob.bcrp.sigir.repository.CategoriaIncidenteRepository;
 import pe.gob.bcrp.sigir.repository.EntidadFinancieraRepository;
 import pe.gob.bcrp.sigir.repository.HistorialEstadoRepository;
@@ -36,6 +38,12 @@ public class IncidenteService implements IIncidenteService {
     private final EntidadFinancieraRepository entidadRepository;
     private final CategoriaIncidenteRepository categoriaRepository;
     private final HistorialEstadoRepository historialRepository;
+    private SigirMetricsService metricsService;
+
+    @Autowired(required = false)
+    public void setMetricsService(SigirMetricsService metricsService) {
+        this.metricsService = metricsService;
+    }
 
     public IncidenteService(IncidenteRepository incidenteRepository,
                             EntidadFinancieraRepository entidadRepository,
@@ -107,6 +115,7 @@ public class IncidenteService implements IIncidenteService {
 
         // Registro de Auditoría Inmutable
         registrarHistorial(guardado, null, EstadoIncidente.REGISTRADO, usuario, "Registro manual ingresado por operador NOC.");
+        if (metricsService != null) metricsService.registrarIncidenteManual();
 
         log.info("Incidente creado manualmente: Ticket {} por usuario {}", ticket, usuario);
         return mapearADto(guardado);
@@ -144,6 +153,7 @@ public class IncidenteService implements IIncidenteService {
         Incidente guardado = incidenteRepository.save(inc);
 
         registrarHistorial(guardado, null, EstadoIncidente.REGISTRADO, "SISTEMA_TELEMETRIA_DAEMON", "Auto-Detección por sondeo de salud fallido.");
+        if (metricsService != null) metricsService.registrarIncidenteAutomatico();
 
         log.warn("Incidente automático registrado: Ticket {} para entidad {}", ticket, entidad.getNombreComercial());
         return guardado;

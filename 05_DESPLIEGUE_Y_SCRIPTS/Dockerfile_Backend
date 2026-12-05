@@ -1,4 +1,4 @@
-# Build Stage con Maven y Temurin JDK 17
+# Build Stage con Maven y Eclipse Temurin JDK 17
 FROM maven:3.9.6-eclipse-temurin-17-alpine AS build
 WORKDIR /app
 COPY pom.xml .
@@ -6,13 +6,16 @@ RUN mvn dependency:go-offline -B
 COPY src ./src
 RUN mvn clean package -DskipTests
 
-# Runtime Stage ligero con JRE 17 Alpine
+# Runtime Stage ligero con JRE 17 Alpine y usuario sin privilegios
 FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
-RUN addgroup -S bcrp && adduser -S bcrp -G bcrp
+RUN addgroup -S bcrp && adduser -S bcrp -G bcrp \
+    && mkdir -p /app/logs/archived \
+    && chown -R bcrp:bcrp /app
 USER bcrp
+ENV SIGIR_LOG_DIR=/app/logs
 COPY --from=build /app/target/sigir-backend-1.0.0-SNAPSHOT.jar app.jar
 EXPOSE 8080
-HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
+HEALTHCHECK --interval=20s --timeout=5s --start-period=30s --retries=3 \
   CMD wget --quiet --tries=1 --spider http://localhost:8080/actuator/health || exit 1
 ENTRYPOINT ["java", "-jar", "-Djava.security.egd=file:/dev/./urandom", "app.jar"]

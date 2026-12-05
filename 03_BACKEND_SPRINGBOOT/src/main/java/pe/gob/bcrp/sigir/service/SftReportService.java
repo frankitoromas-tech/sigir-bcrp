@@ -2,10 +2,12 @@ package pe.gob.bcrp.sigir.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pe.gob.bcrp.sigir.domain.entity.Incidente;
 import pe.gob.bcrp.sigir.domain.entity.ReporteBCRP;
+import pe.gob.bcrp.sigir.monitoring.SigirMetricsService;
 import pe.gob.bcrp.sigir.repository.IncidenteRepository;
 import pe.gob.bcrp.sigir.repository.ReporteBCRPRepository;
 
@@ -23,6 +25,12 @@ public class SftReportService {
 
     private final IncidenteRepository incidenteRepository;
     private final ReporteBCRPRepository reporteRepository;
+    private SigirMetricsService metricsService;
+
+    @Autowired(required = false)
+    public void setMetricsService(SigirMetricsService metricsService) {
+        this.metricsService = metricsService;
+    }
 
     public SftReportService(IncidenteRepository incidenteRepository, ReporteBCRPRepository reporteRepository) {
         this.incidenteRepository = incidenteRepository;
@@ -103,6 +111,7 @@ public class SftReportService {
                 .build();
 
         ReporteBCRP guardado = reporteRepository.save(reporte);
+        if (metricsService != null) metricsService.registrarReporteSftCompilado();
         log.info("Reporte SFT BCRP compilado exitosamente: {} con Hash SHA-256: {}", numeroEnvio, sha256);
         return guardado;
     }

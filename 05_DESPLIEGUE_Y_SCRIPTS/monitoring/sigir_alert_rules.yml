@@ -1,0 +1,38 @@
+groups:
+  - name: sigir_bcrp_sla_alerts
+    rules:
+      - alert: SigirBackendCaido
+        expr: up{job="sigir-bcrp-backend"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "API Core SIGIR - BCRP fuera de línea"
+          description: "El endpoint /actuator/prometheus no responde desde hace más de 30 segundos."
+
+      - alert: SigirSlaBajoUmbralBcrp
+        expr: sigir_sla_disponibilidad < 99.90
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "SLA Interbancario por debajo del umbral Circular BCRP N° 0014-2023 (99.90%)"
+          description: "Disponibilidad actual {{ $value }}% exige activación inmediata de mesa de contingencia."
+
+      - alert: SigirIncidentesActivosCriticos
+        expr: sigir_incidentes_activos > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Incidentes activos pendientes de mitigación en Switch CCE"
+          description: "Existen {{ $value }} incidente(s) abierto(s) en supervisión NOC."
+
+      - alert: SigirLatenciaHttpElevada
+        expr: histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket[5m])) by (le)) > 0.5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Latencia HTTP p95 superior a 500ms en SIGIR-BCRP"
+          description: "El percentil 95 de respuesta supera el umbral operativo definido."

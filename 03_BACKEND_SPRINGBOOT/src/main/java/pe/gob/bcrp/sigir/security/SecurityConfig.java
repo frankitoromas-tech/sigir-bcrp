@@ -31,10 +31,10 @@ import java.util.List;
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    @Value("${ldap.urls:ldap://localhost:389}")
+    @Value("${spring.ldap.urls:${ldap.urls:ldap://localhost:389}}")
     private String ldapUrl;
 
-    @Value("${ldap.domain:bcrp.local}")
+    @Value("${spring.ldap.domain:${ldap.domain:bcrp.local}}")
     private String ldapDomain;
 
     @Bean

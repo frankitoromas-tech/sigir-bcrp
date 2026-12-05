@@ -1,0 +1,19 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    sistema: "sigir-bcrp"
+    entorno: "produccion-cce"
+
+rule_files:
+  - /etc/prometheus/sigir_alert_rules.yml
+
+scrape_configs:
+  - job_name: "sigir-bcrp-backend"
+    metrics_path: "/actuator/prometheus"
+    scrape_interval: 10s
+    static_configs:
+      - targets: ["sigir-backend:8080"]
+        labels:
+          servicio: "api-regulatoria-bcrp"
+          normativa: "circular-0014-2023"
