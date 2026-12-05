@@ -40,7 +40,7 @@ services:
       SIGIR_TELEMETRIA_HABILITADA: ${SIGIR_TELEMETRIA_HABILITADA:-true}
       SIGIR_LOG_DIR: /app/logs
     volumes:
-      - ./logs/backend:/app/logs
+      - sigir_backend_logs:/app/logs
     ports:
       - "${BACKEND_PORT:-8080}:8080"
     networks:
@@ -98,7 +98,8 @@ services:
       - ./scripts:/scripts:ro
       - ./cron/sigir-maintenance.cron:/etc/crontabs/root:ro
       - ./backups:/backups
-      - ./logs:/logs
+      - sigir_backend_logs:/logs/backend
+      - ./logs/maintenance:/logs/maintenance
     entrypoint: ["crond", "-f", "-l", "2"]
     networks:
       - bcrp-network
@@ -106,6 +107,7 @@ services:
 volumes:
   pgdata_incident:
   prometheus_data:
+  sigir_backend_logs:
 
 networks:
   bcrp-network:
