@@ -37,6 +37,7 @@ Este directorio consolida los documentos académicos y artefactos formales del p
 * [`MODELO_PROCESOS_BPMN_2_0.md`](MODELO_PROCESOS_BPMN_2_0.md): Diagramación de procesos As-Is y To-Be con notación BPMN 2.0.
 * [`ARQUITECTURA_Y_DISENO_SISTEMA.md`](ARQUITECTURA_Y_DISENO_SISTEMA.md): Desacoplamiento hexagonal, puertos, adaptadores y seguridad.
 * [`REPORTES_CLAVE_Y_API.md`](REPORTES_CLAVE_Y_API.md): Fórmulas matemáticas de SLA, endpoints REST analíticos y especificación del formato normativo SFT.
+* [`PLAN_MONITOREO_Y_OBSERVABILIDAD.md`](PLAN_MONITOREO_Y_OBSERVABILIDAD.md): Plan oficial de observabilidad (logs estructurados Logback/MDC, Spring Boot Actuator, Prometheus, métricas `sigir_*`, performance benchmark y matriz NOC).
 
 ---
 

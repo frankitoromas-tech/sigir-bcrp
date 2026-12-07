@@ -251,9 +251,15 @@ cd 05_DESPLIEGUE_Y_SCRIPTS
 docker compose up -d --build
 ```
 Endpoints disponibles:
-- **Consola NOC Web:** [http://localhost](http://localhost)
+- **Consola NOC Web (Nginx Proxy):** [http://localhost:8081](http://localhost:8081)
 - **API REST Backend:** [http://localhost:8080/api/v1/incidentes](http://localhost:8080/api/v1/incidentes)
+- **Salud & Métricas Actuator:** [http://localhost:8080/actuator/health](http://localhost:8080/actuator/health) | [http://localhost:8080/actuator/prometheus](http://localhost:8080/actuator/prometheus)
+- **Prometheus Observabilidad:** [http://localhost:9090](http://localhost:9090)
 - **Base de Datos PostgreSQL 15:** `localhost:5432` (`bcrp_incident_db`)
+
+### 4. Observabilidad, Monitoreo y Mantenimiento:
+- **Plan de Monitoreo y Observabilidad:** [PLAN_MONITOREO_Y_OBSERVABILIDAD.md](01_DOCUMENTACION_TECNICA/PLAN_MONITOREO_Y_OBSERVABILIDAD.md) (Logs estructurados Logback + MDC, Health Indicators, Prometheus + Alertas NOC y Benchmark `perf_benchmark_sigir.py`).
+- **Auditoría de Seguridad DOM & AppSec:** [SECURITY_AUDIT.md](04_FRONTEND_UI/SECURITY_AUDIT.md) y [QA_VERIFICATION_REPORT.md](04_FRONTEND_UI/QA_VERIFICATION_REPORT.md).
 
 ---
 
@@ -273,24 +279,28 @@ Endpoints disponibles:
 │   ├── MODELO_PROCESOS_BPMN_2_0.md                       # Diagramación de procesos As-Is vs To-Be
 │   ├── ARQUITECTURA_Y_DISENO_SISTEMA.md                  # Arquitectura Clean y diseño técnico
 │   ├── REPORTES_CLAVE_Y_API.md                           # Especificación técnica del módulo de reportes SFT
+│   ├── PLAN_MONITOREO_Y_OBSERVABILIDAD.md                # Plan de Monitoreo, Logback/MDC, Actuator, Prometheus y Matriz NOC
 │   ├── 📁 imagenes/                                      # 17 Figuras técnicas de alta resolución y anexos
 │   └── 📁 scripts/                                       # Scripts generadores automatizados en Python
 ├── 📁 02_BASE_DE_DATOS/                              # Scripts SQL y modelo relacional
 │   ├── 01_SCHEMA_DDL_POSTGRESQL.sql                      # Tablas, constraints y trigger append-only SQLSTATE 55000
 │   ├── 02_SEED_DATA_INICIAL.sql                          # Catálogo de entidades financieras peruanas
 │   └── DICCIONARIO_DE_DATOS.md                           # Fichas técnicas de entidades y atributos
-├── 📁 03_BACKEND_SPRINGBOOT/                         # Código fuente Java 17 / Spring Boot 3.2.3
-│   ├── pom.xml                                           # Configuración Maven y dependencias oficiales
-│   ├── src/main/java/pe/gob/bcrp/sigir/                  # Arquitectura en capas (domain, repository, service, web, security)
-│   └── src/test/java/pe/gob/bcrp/sigir/                  # Suite de 8 pruebas unitarias JUnit 5 y Mockito
+├── 📁 03_BACKEND_SPRINGBOOT/                         # Código fuente Java 17 / Spring Boot 3.3.3
+│   ├── pom.xml                                           # Configuración Maven, Actuator, Micrometer/Prometheus y JUnit 5
+│   ├── src/main/java/pe/gob/bcrp/sigir/                  # domain, repository, service, web, security, monitoring, worker
+│   └── src/test/java/pe/gob/bcrp/sigir/                  # Suite de 24 pruebas JUnit 5, Mockito y MockMvc
 ├── 📁 04_FRONTEND_UI/                                # Consola Web NOC en tiempo real
 │   ├── index.html                                        # SPA reactiva con cliente híbrido
 │   ├── css/styles.css                                    # UI moderna BCRP corporativa
 │   └── js/app.js                                         # Lógica de telemetría y compilador SFT
-├── 📁 05_DESPLIEGUE_Y_SCRIPTS/                       # Automatización e infraestructura Docker
-│   ├── docker-compose.yml                                # Multi-contenedor (Postgres 15 + API Spring Boot + Nginx)
-│   ├── Dockerfile_Backend                                # Construcción multi-stage JDK 17
-│   └── Dockerfile_Frontend                               # Servidor web ligero Nginx Alpine
+├── 📁 05_DESPLIEGUE_Y_SCRIPTS/                       # Automatización, Observabilidad, Cron y Docker
+│   ├── docker-compose.yml                                # Multi-contenedor (Postgres 15 + API + Nginx + Prometheus + Cron)
+│   ├── Dockerfile_Backend                                # Construcción multi-stage JDK 17 con Healthcheck Actuator
+│   ├── Dockerfile_Frontend                               # Servidor web ligero Nginx Alpine + Reverse Proxy
+│   ├── 📁 monitoring/                                    # prometheus.yml, sigir_alert_rules.yml y k6_load_test.js
+│   ├── 📁 scripts/                                       # backup_postgres.sh, restore_postgres.sh, maintenance_cleanup.sh, perf_benchmark_sigir.py
+│   └── 📁 cron/                                          # sigir-maintenance.cron e install_cron.sh
 └── README.md                                         # Guía ejecutiva maestra del repositorio
 ```
 
