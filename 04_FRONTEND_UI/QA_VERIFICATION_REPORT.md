@@ -123,6 +123,34 @@ Registro trazable de los hallazgos detectados durante el Taller de Testing, la e
 
 ---
 
+## 7. Cobertura del Backend y Pruebas de Seguridad (JaCoCo, Issue #4)
+
+`mvn clean verify` en `03_BACKEND_SPRINGBOOT` ejecuta la suite JUnit 5, genera el reporte HTML de JaCoCo en **`03_BACKEND_SPRINGBOOT/target/site/jacoco/index.html`** y detiene el build si la cobertura de líneas baja de **65 %**.
+
+| Métrica (2026-12-08) | Antes (24 tests) | Después (50 tests) |
+| :--- | :---: | :---: |
+| Cobertura de líneas | 64,9 % (849/1308) ❌ | **74,8 % (979/1308)** ✅ |
+| Cobertura de instrucciones | — | 78,6 % |
+| Cobertura de ramas | — | 52,9 % |
+| Paquete `security` (líneas) | — | 97,0 % |
+
+`SecurityIntegrationTest` (26 casos sobre el contexto Spring completo con H2) cubre:
+
+- `401` sin credenciales, con contraseña incorrecta o usuario inexistente, en `/api/v1/incidentes/**`, `/api/v1/reportes/**` y `/api/v1/entidades`.
+- `403` para roles fuera de `OPERADOR` / `SUPERVISOR` / `ADMIN` y para usuarios sin rol; acceso `200` para los tres roles operativos.
+- `/actuator/health` y `/v3/api-docs` públicos.
+- Respuestas RFC 7807 (`application/problem+json`) en `400`, `401` y `403`.
+- Inyección SQL en categoría, path variable y filtros de fecha; SQLi/XSS en texto libre almacenado como dato literal.
+
+| ID | Observación levantada | Antes | Después | Estado |
+| :---: | :--- | :--- | :--- | :---: |
+| **OBS-S01** | `401`/`403` sin cuerpo estructurado | Cuerpo vacío, `realm="Realm"` | `ProblemDetailSecurityHandler`: `problem+json` con metadatos BCRP, `realm="SIGIR - BCRP"` | ✅ Levantada |
+| **OBS-S02** | Path variable no numérica (`/incidentes/1 OR 1=1`) | HTTP **500** | HTTP **400** `malformed-request` | ✅ Levantada |
+| **OBS-S03** | Fecha mal formada en `/reportes/kpis`, `/indisponibilidad` y `/generar-sft` | HTTP **500** | HTTP **400** `malformed-request` | ✅ Levantada |
+| **OBS-S04** | JSON mal formado en `POST /incidentes` | HTTP **500** | HTTP **400** `malformed-request` | ✅ Levantada |
+
+---
+
 ## 🚀 Reproducibilidad en 1 Clic
 
 ```powershell

@@ -2,7 +2,7 @@
 
 > **Anexo obligatorio** (consigna oficial, Sección 6: *Documentación de Código*). Issue #10.  
 > **Responsable:** Joel Leonardo Olaya Vivas (`@Leo95O`) — Ingeniero de Software & QA.  
-> **Alcance:** backend Spring Boot 3 / Java 17 (`03_BACKEND_SPRINGBOOT`), 11 paquetes, 34 tipos públicos, 397 métodos y constructores públicos documentados.
+> **Alcance:** backend Spring Boot 3 / Java 17 (`03_BACKEND_SPRINGBOOT`), 11 paquetes, 35 tipos públicos, 401 métodos y constructores públicos documentados.
 
 ## 1. Cómo generar el portal HTML
 
@@ -81,6 +81,7 @@ Configuración de seguridad de SIGIR.
 
 | Tipo | Clase | Públicos | Descripción |
 | :--- | :--- | :---: | :--- |
+| class | `ProblemDetailSecurityHandler` | 3 | Traduce los rechazos de Spring Security a respuestas RFC 7807 (`ProblemDetail`), con los mismos metadatos normativos que `pe.gob.bcrp.sigir.web.exception.GlobalExceptionHandler`. |
 | class | `SecurityConfig` | 5 | Configuración de seguridad de la API: autenticación HTTP Basic sin estado (sin sesión ni CSRF), CORS, autorización por rol y usuarios de respaldo para entorno local. |
 
 ### `pe.gob.bcrp.sigir.service`
@@ -124,7 +125,7 @@ Manejo global de excepciones de la API REST de SIGIR - BCRP.
 
 | Tipo | Clase | Públicos | Descripción |
 | :--- | :--- | :---: | :--- |
-| class | `GlobalExceptionHandler` | 5 | Manejador global de excepciones estandarizado bajo RFC 7807 (ProblemDetail de Spring Boot 3). |
+| class | `GlobalExceptionHandler` | 6 | Manejador global de excepciones estandarizado bajo RFC 7807 (ProblemDetail de Spring Boot 3). |
 
 ### `pe.gob.bcrp.sigir.worker`
 

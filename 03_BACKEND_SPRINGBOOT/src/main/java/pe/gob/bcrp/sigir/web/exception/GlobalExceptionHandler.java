@@ -4,13 +4,16 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.net.URI;
 import java.time.Instant;
+import java.time.format.DateTimeParseException;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -74,6 +77,39 @@ public class GlobalExceptionHandler {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
         problem.setTitle("Recurso Regulatorio No Encontrado");
         problem.setType(URI.create("https://sigir.bcrp.gob.pe/errors/not-found"));
+        enriquecerMetadatosNormativos(problem, request);
+        return problem;
+    }
+
+    /**
+     * Maneja entradas mal formadas que no llegan a la lógica de negocio: un parámetro de ruta o
+     * consulta con tipo incorrecto (por ejemplo {@code /incidentes/abc}), un cuerpo JSON ilegible
+     * o una fecha que no cumple ISO-8601.
+     *
+     * <p>Sin este manejador estas excepciones caían en el genérico y respondían HTTP 500. El detalle
+     * no repite el valor recibido para no reflejar entradas del cliente en la respuesta.</p>
+     *
+     * @param ex excepción de conversión o lectura capturada
+     * @param request petición HTTP en curso, usada para el campo {@code instance}
+     * @return {@link ProblemDetail} con HTTP 400 (Bad Request) y tipo {@code .../errors/malformed-request}
+     */
+    @ExceptionHandler({
+            MethodArgumentTypeMismatchException.class,
+            HttpMessageNotReadableException.class,
+            DateTimeParseException.class
+    })
+    public ProblemDetail handleMalformedRequest(Exception ex, HttpServletRequest request) {
+        String detalle;
+        if (ex instanceof MethodArgumentTypeMismatchException mismatch) {
+            detalle = "El parámetro '" + mismatch.getName() + "' tiene un formato inválido.";
+        } else if (ex instanceof DateTimeParseException) {
+            detalle = "La fecha enviada no cumple el formato ISO-8601 (yyyy-MM-ddTHH:mm:ss).";
+        } else {
+            detalle = "El cuerpo de la solicitud no es un JSON válido o contiene tipos incorrectos.";
+        }
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detalle);
+        problem.setTitle("Solicitud Mal Formada");
+        problem.setType(URI.create("https://sigir.bcrp.gob.pe/errors/malformed-request"));
         enriquecerMetadatosNormativos(problem, request);
         return problem;
     }

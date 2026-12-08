@@ -39,33 +39,42 @@ pe.gob.bcrp.sigir/
 
 ## 🔒 2. Seguridad y Perfiles de Acceso (RBAC)
 
-* **Autenticación:** HTTP Basic respaldado por `BCryptPasswordEncoder` (factor de costo 10).
-* **Roles de Acceso:**
-  * `ROLE_OPERADOR_SISTEMA`: Acceso a operaciones de registro y transición de incidentes.
-  * `ROLE_SUPERVISOR_BCRP`: Acceso irrestricto a auditoría, telemetría global y exportación de reportes SFT.
-* **Manejo de Errores Estándar:** Respuestas bajo **RFC 7807** (`ProblemDetail`) con códigos de estado semánticos (400, 401, 403, 404, 409, 500).
+* **Autenticación:** HTTP Basic respaldado por `BCryptPasswordEncoder` (factor de costo 10). En local se usan los usuarios de respaldo en memoria definidos en `SecurityConfig` (`operador.noc`, `supervisor.bcrp`, `admin.ti`).
+* **Roles de Acceso** (`SecurityConfig`):
+  * `OPERADOR`, `SUPERVISOR` y `ADMIN` acceden a `/api/v1/entidades/**`, `/api/v1/incidentes/**` y `/api/v1/reportes/**`. Hoy la API no diferencia permisos entre estos tres roles; cualquier otro rol recibe `403`.
+  * Públicos: `/actuator/**`, `/v3/api-docs/**`, `/swagger-ui/**`, `/api/v1/auth/**` y `/api/v1/telemetria/**`.
+* **Manejo de Errores Estándar:** respuestas **RFC 7807** (`ProblemDetail`) con metadatos normativos BCRP para 400, 401, 403, 404, 409 y 500. Los `401`/`403` los emite `ProblemDetailSecurityHandler` (cadena de filtros) y el resto `GlobalExceptionHandler`.
 
 ---
 
-## 🧪 3. Suite Automatizada de Pruebas (TDD con JUnit 5 & Mockito)
-
-El módulo cuenta con cobertura total de los caminos críticos de negocio:
+## 🧪 3. Suite Automatizada de Pruebas y Cobertura (JUnit 5, Mockito, Spring Security Test, JaCoCo)
 
 ```bash
-# Ejecutar todas las pruebas unitarias
-mvn clean test
+# Pruebas + reporte de cobertura + control de umbral (>= 65 % de líneas)
+mvn clean verify
+# Reporte HTML: target/site/jacoco/index.html
 ```
 
-### Resultados de Ejecución:
-* **`IncidenteServiceTest` (3 tests):** Creación manual, transición secuencial válida y rechazo de saltos inválidos de estado.
-* **`SftReportServiceTest` (2 tests):** Compilación de lotes normativos y sellado criptográfico determinista **SHA-256 (64 caracteres hex)**.
-* **`TelemetriaWorkerTest` (3 tests):** Simulación de latencia normal, detección de error HTTP 503 y manejo de timeout de pasarela bancaria.
+| Suite | Tests | Qué valida |
+| :--- | :---: | :--- |
+| `SecurityIntegrationTest` | 26 | Contexto Spring completo + H2: `401` sin credenciales o con credenciales inválidas, `403` por rol, `/actuator/health` público, errores RFC 7807 y rechazo de SQLi/XSS y de entradas mal formadas. |
+| `IncidenteControllerTest` | 6 | Endpoints de incidentes y `ProblemDetail` del `GlobalExceptionHandler`. |
+| `IncidenteServiceTest` | 3 | Registro manual, transición válida y rechazo de saltos de estado. |
+| `EntidadFinancieraServiceTest` | 4 | Catálogo y semáforo de salud de entidades. |
+| `ReporteAnaliticoServiceTest` | 3 | KPIs MTTR/MTTD e indisponibilidad. |
+| `SftReportServiceTest` | 2 | Lote normativo y sellado SHA-256 (64 hex). |
+| `TelemetriaWorkerTest` | 3 | Latencia normal, HTTP 503 y timeout de pasarela. |
+| `MonitoringHealthTest` | 3 | Health indicator del Switch CCE, métricas y MDC. |
 
 ```text
-[INFO] Results:
-[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 50, Failures: 0, Errors: 0, Skipped: 0
+[INFO] All coverage checks have been met.
 [INFO] BUILD SUCCESS
 ```
+
+**Cobertura JaCoCo (2026-12-08):** líneas **74,8 %** (979/1308), instrucciones 78,6 %, ramas 52,9 %. Sin `SecurityIntegrationTest` la cobertura era 64,9 %, por debajo del umbral.
+
+> Surefire ejecuta las pruebas en un JVM *forkeado* (`surefire.forkCount=1`) porque JaCoCo necesita inyectar su agente. Si una ruta con caracteres Unicode impide el fork, `mvn test -Dsurefire.forkCount=0` ejecuta la suite, pero sin cobertura.
 
 ---
 
