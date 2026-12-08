@@ -42,7 +42,7 @@ pe.gob.bcrp.sigir/
 * **Autenticación:** HTTP Basic respaldado por `BCryptPasswordEncoder` (factor de costo 10). En local se usan los usuarios de respaldo en memoria definidos en `SecurityConfig` (`operador.noc`, `supervisor.bcrp`, `admin.ti`).
 * **Roles de Acceso** (`SecurityConfig`):
   * `OPERADOR`, `SUPERVISOR` y `ADMIN` acceden a `/api/v1/entidades/**`, `/api/v1/incidentes/**` y `/api/v1/reportes/**`. Hoy la API no diferencia permisos entre estos tres roles; cualquier otro rol recibe `403`.
-  * Públicos: `/actuator/**`, `/v3/api-docs/**`, `/swagger-ui/**`, `/api/v1/auth/**` y `/api/v1/telemetria/**`.
+  * Públicos: `/actuator/**`, `/v3/api-docs/**`, `/swagger-ui/**` y `/api/v1/auth/**`. En Nginx solo `/actuator/health` es público; el resto de `/actuator/*` se limita a loopback y redes privadas.
 * **Manejo de Errores Estándar:** respuestas **RFC 7807** (`ProblemDetail`) con metadatos normativos BCRP para 400, 401, 403, 404, 409 y 500. Los `401`/`403` los emite `ProblemDetailSecurityHandler` (cadena de filtros) y el resto `GlobalExceptionHandler`.
 
 ---
@@ -58,7 +58,7 @@ mvn clean verify
 | Suite | Tests | Qué valida |
 | :--- | :---: | :--- |
 | `SecurityIntegrationTest` | 26 | Contexto Spring completo + H2: `401` sin credenciales o con credenciales inválidas, `403` por rol, `/actuator/health` público, errores RFC 7807 y rechazo de SQLi/XSS y de entradas mal formadas. |
-| `IncidenteControllerTest` | 6 | Endpoints de incidentes y `ProblemDetail` del `GlobalExceptionHandler`. |
+| `IncidenteControllerTest` | 7 | Endpoints de incidentes y `ProblemDetail` del `GlobalExceptionHandler` (incluye que el 500 no filtre detalles internos). |
 | `IncidenteServiceTest` | 3 | Registro manual, transición válida y rechazo de saltos de estado. |
 | `EntidadFinancieraServiceTest` | 4 | Catálogo y semáforo de salud de entidades. |
 | `ReporteAnaliticoServiceTest` | 3 | KPIs MTTR/MTTD e indisponibilidad. |
@@ -67,12 +67,12 @@ mvn clean verify
 | `MonitoringHealthTest` | 3 | Health indicator del Switch CCE, métricas y MDC. |
 
 ```text
-[INFO] Tests run: 50, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 51, Failures: 0, Errors: 0, Skipped: 0
 [INFO] All coverage checks have been met.
 [INFO] BUILD SUCCESS
 ```
 
-**Cobertura JaCoCo (2026-12-08):** líneas **74,8 %** (979/1308), instrucciones 78,6 %, ramas 52,9 %. Sin `SecurityIntegrationTest` la cobertura era 64,9 %, por debajo del umbral.
+**Cobertura JaCoCo (2026-12-08):** líneas **75,3 %** (986/1309), instrucciones y ramas en `target/site/jacoco/index.html`. Sin `SecurityIntegrationTest` la cobertura era 64,9 %, por debajo del umbral.
 
 > Surefire ejecuta las pruebas en un JVM *forkeado* (`surefire.forkCount=1`) porque JaCoCo necesita inyectar su agente. Si una ruta con caracteres Unicode impide el fork, `mvn test -Dsurefire.forkCount=0` ejecuta la suite, pero sin cobertura.
 

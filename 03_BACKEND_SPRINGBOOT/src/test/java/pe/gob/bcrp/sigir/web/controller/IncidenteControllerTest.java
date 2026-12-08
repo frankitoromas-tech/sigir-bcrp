@@ -195,4 +195,20 @@ class IncidenteControllerTest {
                 .andExpect(jsonPath("$.invalidParams.idEntidad").exists())
                 .andExpect(jsonPath("$.invalidParams.codigoCategoria").exists());
     }
+
+    @Test
+    @DisplayName("RFC 7807 ProblemDetail - Error 500 no expone el mensaje interno de la excepción")
+    void testProblemDetail500NoFiltraDetallesInternos() throws Exception {
+        when(incidenteService.obtenerPorId(500L))
+                .thenThrow(new RuntimeException("could not execute statement [select * from usuarios_ad] jdbc:postgresql://10.0.0.5"));
+
+        mockMvc.perform(get("/api/v1/incidentes/500")
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.type").value("https://sigir.bcrp.gob.pe/errors/internal-server-error"))
+                .andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("jdbc"))))
+                .andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("usuarios_ad"))));
+    }
 }

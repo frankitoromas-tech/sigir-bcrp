@@ -127,11 +127,9 @@ Registro trazable de los hallazgos detectados durante el Taller de Testing, la e
 
 `mvn clean verify` en `03_BACKEND_SPRINGBOOT` ejecuta la suite JUnit 5, genera el reporte HTML de JaCoCo en **`03_BACKEND_SPRINGBOOT/target/site/jacoco/index.html`** y detiene el build si la cobertura de líneas baja de **65 %**.
 
-| Métrica (2026-12-08) | Antes (24 tests) | Después (50 tests) |
+| Métrica (2026-12-08) | Antes (24 tests) | Después (51 tests) |
 | :--- | :---: | :---: |
-| Cobertura de líneas | 64,9 % (849/1308) ❌ | **74,8 % (979/1308)** ✅ |
-| Cobertura de instrucciones | — | 78,6 % |
-| Cobertura de ramas | — | 52,9 % |
+| Cobertura de líneas | 64,9 % (849/1308) ❌ | **75,3 % (986/1309)** ✅ |
 | Paquete `security` (líneas) | — | 97,0 % |
 
 `SecurityIntegrationTest` (26 casos sobre el contexto Spring completo con H2) cubre:

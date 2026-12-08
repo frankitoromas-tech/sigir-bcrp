@@ -138,7 +138,8 @@ WHERE estado_actual NOT IN ('RESUELTO', 'CERRADO');
 CREATE OR REPLACE FUNCTION fn_bloquear_modificacion_historial()
 RETURNS TRIGGER AS $$
 BEGIN
-    RAISE EXCEPTION 'VIOLACIÓN NORMATIVA BCRP: La tabla historial_estados es estrictamente inmutable (Append-Only). No se permiten operaciones UPDATE ni DELETE.';
+    RAISE EXCEPTION 'VIOLACIÓN NORMATIVA BCRP: La tabla historial_estados es estrictamente inmutable (Append-Only). No se permiten operaciones UPDATE ni DELETE.'
+        USING ERRCODE = '55000'; -- object_not_in_prerequisite_state, SQLSTATE citado en el informe y la arquitectura
 END;
 $$ LANGUAGE plpgsql;
 

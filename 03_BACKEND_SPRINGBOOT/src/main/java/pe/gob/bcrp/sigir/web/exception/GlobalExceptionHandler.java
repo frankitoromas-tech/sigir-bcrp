@@ -2,6 +2,8 @@ package pe.gob.bcrp.sigir.web.exception;
 
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -23,6 +25,8 @@ import java.util.stream.Collectors;
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     /**
      * Referencia normativa incluida en la propiedad {@code normativa} de cada respuesta de error.
@@ -146,7 +150,8 @@ public class GlobalExceptionHandler {
     /**
      * Maneja cualquier {@link Exception} no contemplada por los demás manejadores.
      *
-     * Usa el mensaje de la excepción como detalle o, si es {@code null}, un mensaje genérico.
+     * Responde siempre con un mensaje genérico: el detalle de la excepción (clases, SQL, rutas
+     * internas) se registra en el log con el identificador de correlación y nunca se envía al cliente.
      *
      * @param ex excepción capturada
      * @param request petición HTTP en curso, usada para el campo {@code instance}
@@ -154,9 +159,10 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleGeneralException(Exception ex, HttpServletRequest request) {
+        log.error("Error no controlado en {}", request != null ? request.getRequestURI() : "-", ex);
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
                 HttpStatus.INTERNAL_SERVER_ERROR,
-                ex.getMessage() != null ? ex.getMessage() : "Error interno no controlado en el servidor SIGIR."
+                "Error interno no controlado en el servidor SIGIR. Consulte al equipo NOC con el identificador de correlación."
         );
         problem.setTitle("Error Interno del Sistema de Gestión de Incidentes");
         problem.setType(URI.create("https://sigir.bcrp.gob.pe/errors/internal-server-error"));

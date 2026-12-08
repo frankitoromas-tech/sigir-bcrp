@@ -43,8 +43,7 @@ public class SecurityConfig {
 
     /**
      * Define la cadena de filtros de seguridad. Son públicos: las solicitudes {@code OPTIONS}, la
-     * documentación Swagger/OpenAPI, {@code /actuator/**}, {@code /api/v1/auth/**} y
-     * {@code /api/v1/telemetria/**}. Las rutas {@code /api/v1/entidades/**}, {@code /api/v1/incidentes/**}
+     * documentación Swagger/OpenAPI, {@code /actuator/**} y {@code /api/v1/auth/**}. Las rutas {@code /api/v1/entidades/**}, {@code /api/v1/incidentes/**}
      * y {@code /api/v1/reportes/**} exigen alguno de los roles {@code OPERADOR}, {@code SUPERVISOR} o
      * {@code ADMIN}; el resto de solicitudes solo requiere autenticación.
      *
@@ -68,8 +67,7 @@ public class SecurityConfig {
                     "/swagger-ui/**",
                     "/swagger-ui.html",
                     "/actuator/**",
-                    "/api/v1/auth/**",
-                    "/api/v1/telemetria/**"
+                    "/api/v1/auth/**"
                 ).permitAll()
                 // Operaciones de consulta y monitoreo
                 .requestMatchers("/api/v1/entidades/**", "/api/v1/incidentes/**", "/api/v1/reportes/**")
