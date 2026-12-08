@@ -15,6 +15,12 @@ Estándares Aplicados:
 Ejecución Dual Soportada:
   1. Directa (CLI):  python 05_DESPLIEGUE_Y_SCRIPTS/test_fullstack_sigir_e2e.py
   2. PyTest Runner:  pytest 05_DESPLIEGUE_Y_SCRIPTS/test_fullstack_sigir_e2e.py -v
+
+Fase 5 Backend / Actuator (Issue #6, opcional):
+  python 05_DESPLIEGUE_Y_SCRIPTS/test_fullstack_sigir_e2e.py --fullstack
+  (equivale a SIGIR_FULLSTACK=1). Variables: SIGIR_API_URL (por defecto
+  http://localhost:8080), SIGIR_API_USER / SIGIR_API_PASSWORD (usuario de
+  respaldo local definido en SecurityConfig).
 ===============================================================================
 """
 
@@ -670,6 +676,82 @@ def test_phase4_accessibility_and_craft_floor_audit(shared_page: Page, page_name
     TELEMETRY_STORE["accessibility"][page_name] = audit_result
 
 
+# ==============================================================================
+# FASE 5: BACKEND SPRING BOOT / ACTUATOR / API REST (--fullstack, Issue #6)
+# ==============================================================================
+API_URL = os.environ.get("SIGIR_API_URL", "http://localhost:8080").rstrip("/")
+API_USER = os.environ.get("SIGIR_API_USER", "operador.noc")
+API_PASSWORD = os.environ.get("SIGIR_API_PASSWORD", "Bcrp2026!")
+FULLSTACK_ENABLED = os.environ.get("SIGIR_FULLSTACK", "").lower() in ("1", "true", "yes")
+
+fullstack_only = pytest.mark.skipif(
+    not FULLSTACK_ENABLED,
+    reason="Fase backend desactivada: ejecutar con --fullstack o SIGIR_FULLSTACK=1",
+)
+
+
+def _http_get(path: str, auth: Tuple[str, str] = None, timeout: float = 10.0) -> Tuple[int, Dict[str, str], str]:
+    """GET simple sobre el backend devolviendo (status, cabeceras, cuerpo) sin lanzar en 4xx/5xx."""
+    import base64
+    import urllib.error
+
+    req = urllib.request.Request(f"{API_URL}{path}", method="GET")
+    req.add_header("Accept", "application/json, text/plain, */*")
+    if auth:
+        token = base64.b64encode(f"{auth[0]}:{auth[1]}".encode("utf-8")).decode("ascii")
+        req.add_header("Authorization", f"Basic {token}")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return resp.status, {k.lower(): v for k, v in resp.headers.items()}, resp.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as err:
+        body = err.read().decode("utf-8", "replace") if err.fp else ""
+        return err.code, {k.lower(): v for k, v in (err.headers or {}).items()}, body
+
+
+@fullstack_only
+def test_phase5_actuator_health_up():
+    status, _, body = _http_get("/actuator/health")
+    assert status == 200, f"/actuator/health respondió {status}: {body[:300]}"
+    payload = json.loads(body)
+    assert payload.get("status") == "UP", f"Estado global distinto de UP: {payload.get('status')}"
+    componentes = payload.get("components", {})
+    assert "db" in componentes, "El health check no reporta el componente de base de datos (db)"
+    TELEMETRY_STORE.setdefault("backend", {})["health"] = {
+        "status": payload.get("status"),
+        "components": {k: v.get("status") for k, v in componentes.items()},
+    }
+
+
+@fullstack_only
+def test_phase5_actuator_prometheus_metrics():
+    status, headers, body = _http_get("/actuator/prometheus")
+    assert status == 200, f"/actuator/prometheus respondió {status}"
+    assert "text/plain" in headers.get("content-type", "") or "openmetrics" in headers.get("content-type", "")
+    for metrica in ("jvm_memory_used_bytes", "http_server_requests_seconds", "hikaricp_connections_active"):
+        assert metrica in body, f"Falta la métrica {metrica} en el scrape de Prometheus"
+    assert 'application="sigir-bcrp-backend"' in body, "Falta la etiqueta común application=sigir-bcrp-backend"
+    TELEMETRY_STORE.setdefault("backend", {})["prometheus_series"] = body.count("\n")
+
+
+@fullstack_only
+def test_phase5_api_entidades_rechaza_sin_credenciales():
+    status, _, _ = _http_get("/api/v1/entidades")
+    assert status == 401, f"GET /api/v1/entidades sin credenciales debía ser 401 y fue {status}"
+
+
+@fullstack_only
+def test_phase5_api_entidades_con_credenciales():
+    status, headers, body = _http_get("/api/v1/entidades", auth=(API_USER, API_PASSWORD))
+    assert status == 200, (
+        f"GET /api/v1/entidades autenticado respondió {status}. "
+        "Verificar SIGIR_API_USER / SIGIR_API_PASSWORD o el proveedor de autenticación activo."
+    )
+    assert "application/json" in headers.get("content-type", "")
+    entidades = json.loads(body)
+    assert isinstance(entidades, list), "La respuesta de entidades debe ser una lista JSON"
+    TELEMETRY_STORE.setdefault("backend", {})["entidades"] = len(entidades)
+
+
 def _dump_telemetry_on_exit():
     """
     Exporta las métricas recolectadas al finalizar la sesión de pruebas
@@ -687,6 +769,10 @@ atexit.register(_dump_telemetry_on_exit)
 
 
 if __name__ == "__main__":
+    if "--fullstack" in sys.argv:
+        # Debe fijarse antes de que pytest reimporte el módulo para evaluar los skipif.
+        os.environ["SIGIR_FULLSTACK"] = "1"
+        sys.argv.remove("--fullstack")
     print("=" * 82)
     print(" SIGIR - BCRP | SUITE DE VERIFICACIÓN FULLSTACK E2E & BROWSER QA (4 FASES)")
     print(f" Target Endpoint: {BASE_URL}")
