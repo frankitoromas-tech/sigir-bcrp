@@ -1,0 +1,29 @@
+# Normalización de fin de línea multiplataforma (Issue #6)
+# El repositorio guarda todo texto con LF; cada clon lo materializa según su SO,
+# salvo los scripts que exigen un formato fijo.
+* text=auto eol=lf
+
+# Scripts de shell y archivos que se ejecutan dentro de contenedores Linux: siempre LF
+*.sh       text eol=lf
+*.cron     text eol=lf
+Dockerfile* text eol=lf
+*.conf     text eol=lf
+
+# Scripts nativos de Windows: siempre CRLF
+*.bat      text eol=crlf
+*.cmd      text eol=crlf
+*.ps1      text eol=crlf
+
+# Binarios: sin conversión ni diff de texto
+*.png      binary
+*.jpg      binary
+*.jpeg     binary
+*.gif      binary
+*.ico      binary
+*.pdf      binary
+*.docx     binary
+*.pptx     binary
+*.xlsx     binary
+*.jar      binary
+*.woff     binary
+*.woff2    binary

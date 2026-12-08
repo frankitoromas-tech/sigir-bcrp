@@ -32,12 +32,31 @@ public class ReporteAnaliticoService {
     private final IncidenteRepository incidenteRepository;
     private final EntidadFinancieraRepository entidadRepository;
 
+    /**
+     * Crea el servicio con sus repositorios.
+     *
+     * @param incidenteRepository repositorio de incidentes
+     * @param entidadRepository   repositorio de entidades financieras
+     */
     public ReporteAnaliticoService(IncidenteRepository incidenteRepository,
                                    EntidadFinancieraRepository entidadRepository) {
         this.incidenteRepository = incidenteRepository;
         this.entidadRepository = entidadRepository;
     }
 
+    /**
+     * Calcula, para cada entidad financiera, el total de incidentes, incidentes críticos (severidad
+     * {@code CRITICA} o {@code ALTA}), MTTR, MTTD, minutos de indisponibilidad y porcentaje de uptime.
+     *
+     * Si {@code desde} y {@code hasta} no son nulos se consideran solo los incidentes cuya fecha de
+     * inicio está dentro del rango (ambos extremos incluidos). El uptime siempre se calcula sobre un
+     * período fijo de 30 días, independientemente del rango. Los incidentes sin fecha de solución
+     * se consideran indisponibles hasta el instante actual.
+     *
+     * @param desde límite inferior de la fecha de inicio del incidente; puede ser nulo
+     * @param hasta límite superior de la fecha de inicio del incidente; puede ser nulo
+     * @return una fila de indisponibilidad por cada entidad registrada
+     */
     @Transactional(readOnly = true)
     public List<IndisponibilidadDTO> indisponibilidadPorEntidad(LocalDateTime desde, LocalDateTime hasta) {
         List<EntidadFinanciera> entidades = entidadRepository.findAll();
@@ -54,6 +73,19 @@ public class ReporteAnaliticoService {
         return out;
     }
 
+    /**
+     * Construye los KPI globales del dashboard: total de incidentes, cerrados (estados {@code RESUELTO}
+     * o {@code CERRADO}), activos, MTTR y MTTD globales y uptime global, junto con el detalle por
+     * entidad.
+     *
+     * El filtro por rango se aplica igual que en
+     * {@link #indisponibilidadPorEntidad(LocalDateTime, LocalDateTime)}. El uptime global usa el
+     * período de 30 días multiplicado por la cantidad de entidades y se acota al rango 0 a 100.
+     *
+     * @param desde límite inferior de la fecha de inicio del incidente; puede ser nulo
+     * @param hasta límite superior de la fecha de inicio del incidente; puede ser nulo
+     * @return el DTO con los indicadores globales y por entidad
+     */
     @Transactional(readOnly = true)
     public KpiDashboardDTO dashboardGlobal(LocalDateTime desde, LocalDateTime hasta) {
         List<IndisponibilidadDTO> filas = indisponibilidadPorEntidad(desde, hasta);
@@ -87,6 +119,10 @@ public class ReporteAnaliticoService {
         return dto;
     }
 
+    /**
+     * Calcula los indicadores de una entidad a partir de sus incidentes. El MTTD ignora diferencias
+     * negativas (las trata como 0).
+     */
     private IndisponibilidadDTO calcularFila(EntidadFinanciera e, List<Incidente> incs, long minutosPeriodo) {
         IndisponibilidadDTO d = new IndisponibilidadDTO();
         d.setIdEntidad(e.getIdEntidad());
@@ -115,17 +151,26 @@ public class ReporteAnaliticoService {
         return d;
     }
 
+    /**
+     * Promedio aritmético; devuelve 0.0 si el arreglo es nulo o vacío.
+     */
     private Double promedio(double[] vals) {
         if (vals == null || vals.length == 0) return 0.0;
         double s = 0; for (double v : vals) s += v;
         return s / vals.length;
     }
 
+    /**
+     * Redondea a dos decimales; devuelve 0.0 si el valor es nulo.
+     */
     private Double redondear(Double v) {
         if (v == null) return 0.0;
         return Math.round(v * 100.0) / 100.0;
     }
 
+    /**
+     * Acota un valor al intervalo cerrado entre {@code min} y {@code max}.
+     */
     private double clamp(double v, double min, double max) {
         return Math.max(min, Math.min(max, v));
     }

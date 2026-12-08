@@ -66,3 +66,20 @@ docker compose down
 docker compose down -v
 ```
 
+
+---
+
+## 🛡️ 3. Pruebas Automatizadas de Calidad y Seguridad
+
+### Auditoría de seguridad estática (secretos, SRI, cabeceras, RBAC, BD, dependencias):
+```bash
+python 05_DESPLIEGUE_Y_SCRIPTS/security_scan_sigir.py --json security-scan-report.json
+# Verificación dinámica adicional contra un backend en ejecución:
+python 05_DESPLIEGUE_Y_SCRIPTS/security_scan_sigir.py --base-url http://localhost:8080
+```
+Devuelve código de salida `1` si hay hallazgos de severidad ALTA (gate de CI). Detalle y observaciones en [`REPORTE_PRUEBAS_SEGURIDAD_INTEGRAL.md`](../01_DOCUMENTACION_TECNICA/REPORTE_PRUEBAS_SEGURIDAD_INTEGRAL.md).
+
+### Suite E2E fullstack (frontend + backend/Actuator):
+```bash
+python 05_DESPLIEGUE_Y_SCRIPTS/test_fullstack_sigir_e2e.py --fullstack
+```

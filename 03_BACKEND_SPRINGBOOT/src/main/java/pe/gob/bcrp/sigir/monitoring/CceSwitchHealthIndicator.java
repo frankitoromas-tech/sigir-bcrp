@@ -25,6 +25,13 @@ public class CceSwitchHealthIndicator implements HealthIndicator {
     private final IncidenteRepository incidenteRepository;
     private final SigirMetricsService metricsService;
 
+    /**
+     * Crea el indicador con sus dependencias.
+     *
+     * @param entidadRepository   repositorio de entidades financieras
+     * @param incidenteRepository repositorio de incidentes
+     * @param metricsService      servicio de métricas que se actualiza en cada verificación
+     */
     public CceSwitchHealthIndicator(EntidadFinancieraRepository entidadRepository,
                                     IncidenteRepository incidenteRepository,
                                     SigirMetricsService metricsService) {
@@ -33,6 +40,15 @@ public class CceSwitchHealthIndicator implements HealthIndicator {
         this.metricsService = metricsService;
     }
 
+    /**
+     * Evalúa el estado operativo del Switch CCE. Cuenta las entidades activas y los incidentes no
+     * cerrados, estima el SLA como {@code max(95, 100 - críticos * 0.24 - otros * 0.08)} y actualiza los
+     * gauges de {@link SigirMetricsService}. Devuelve {@code UP} con detalles (estado operativo, entidades
+     * supervisadas, incidentes abiertos y críticos, SLA estimado y si cumple el umbral BCRP de 99.90) o
+     * {@code DOWN} con la excepción si falla la consulta al repositorio.
+     *
+     * @return el estado de salud con sus detalles
+     */
     @Override
     public Health health() {
         try {

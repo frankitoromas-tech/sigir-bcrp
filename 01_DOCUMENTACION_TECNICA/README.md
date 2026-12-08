@@ -13,6 +13,8 @@ Este directorio consolida los documentos académicos y artefactos formales del p
 | 📝 | **Informe Académico Entregable III (Markdown)** | Versión técnica Markdown para lectura y diffs en repositorio con fórmulas KaTeX y diagramas Mermaid. | [Ver Markdown](INFORME_ACADEMICO_ENTREGABLE_III_SIGIR_BCRP.md) |
 | 📽️ | **Presentación Ejecutiva Oficial APF3 (PPTX)** | Diapositivas ejecutivas oficiales en formato 16:9 widescreen (12 láminas de alto impacto con figuras técnicas y diagramas). | [Descargar PPTX](PRESENTACION_EJECUTIVA_APF3.pptx) |
 | 🎤 | **Guía Maestra de Sustentación Oral APF3** | Guion pedagógico cronometrado a 12 minutos máximos para 3 integrantes (Fernando 3.5 min, Frank 4.5 min, Joel 4.0 min) y banco de preguntas del jurado. | [Ver Guía Oral](GUIA_DE_EXPOSICION_Y_PONENCIA_APF3.md) |
+| 🛡️ | **Reporte Integral de Pruebas de Seguridad** | Pruebas de seguridad fullstack (backend, BD, frontend, CI): herramientas, resultados y 21 observaciones con evidencia antes/después (81 % levantadas). | [Ver Reporte](REPORTE_PRUEBAS_SEGURIDAD_INTEGRAL.md) |
+| 📚 | **Anexo de Documentación de Código (Javadoc)** | Resumen por paquete de las clases del backend y guía para generar el portal HTML con `mvn javadoc:javadoc` (doclint estricto, 0 errores). | [Ver Anexo](ANEXO_JAVADOC_SIGIR_BCRP.md) |
 | 📋 | **Guía Oficial de Estructura de Cátedra** | Documento base de requisitos y rúbrica emitido por la universidad (`Contenido entregable III.pdf`). | [Ver Guía PDF](Contenido%20entregable%20III.pdf) |
 
 ---

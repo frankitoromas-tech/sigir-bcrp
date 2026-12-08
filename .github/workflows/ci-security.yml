@@ -5,10 +5,14 @@ on:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build-and-test:
-    name: Backend Build & Unit Tests (JUnit 5)
+    name: Backend Build, Tests JUnit 5 & Cobertura JaCoCo (>= 65%)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
@@ -21,12 +25,28 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      - name: Compile and Run Tests
+      - name: Compile, Test & Coverage Gate (mvn clean verify)
         working-directory: 03_BACKEND_SPRINGBOOT
-        run: mvn clean test -B
+        run: mvn clean verify -B
 
-  security-sast-and-audit:
-    name: SAST Security Scan & Dependency Audit
+      - name: Publish JaCoCo & Surefire Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reportes-tests-jacoco
+          path: |
+            03_BACKEND_SPRINGBOOT/target/site/jacoco/
+            03_BACKEND_SPRINGBOOT/target/surefire-reports/
+          if-no-files-found: warn
+
+      - name: Publish Backend JAR (para E2E)
+        uses: actions/upload-artifact@v4
+        with:
+          name: sigir-backend-jar
+          path: 03_BACKEND_SPRINGBOOT/target/sigir-backend-1.0.0-SNAPSHOT.jar
+
+  security-audit:
+    name: Auditoría de Seguridad Fullstack (security_scan_sigir.py)
     runs-on: ubuntu-latest
     needs: build-and-test
     steps:
@@ -35,16 +55,25 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
         with:
-          java-version: '17'
-          distribution: 'temurin'
+          python-version: '3.12'
 
       - name: Validate No Plaintext Credentials in Git
         run: |
           echo "Verificando ausencia de secretos o credenciales comprometidas en código fuente..."
           ! grep -rn "PRIVATE KEY" 03_BACKEND_SPRINGBOOT/src/ || exit 1
+
+      - name: Security Scan (secretos, SRI, cabeceras, RBAC, BD, dependencias)
+        run: python 05_DESPLIEGUE_Y_SCRIPTS/security_scan_sigir.py --json security-scan-report.json
+
+      - name: Publish Security Scan Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reporte-auditoria-seguridad
+          path: security-scan-report.json
 
       - name: Strix Pentest & Security Scan (Conditional Gate)
         if: env.STRIX_LLM != '' && env.LLM_API_KEY != ''
@@ -55,3 +84,148 @@ jobs:
           curl -sSL https://strix.ai/install | bash
           export PATH="$HOME/.local/bin:$PATH"
           strix -n -t ./ --scan-mode quick --max-budget 10
+
+  owasp-dependency-check:
+    name: OWASP Dependency-Check (CVE en dependencias Maven)
+    runs-on: ubuntu-latest
+    needs: build-and-test
+    env:
+      NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Cache base de datos NVD
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/owasp/dependency-check-data
+          key: owasp-nvd-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: owasp-nvd-${{ runner.os }}-
+
+      - name: Aviso sin NVD_API_KEY
+        if: env.NVD_API_KEY == ''
+        run: |
+          echo "::warning::Secreto NVD_API_KEY no configurado: se omite OWASP Dependency-Check."
+          echo "Solicitar una clave gratuita en https://nvd.nist.gov/developers/request-an-api-key y registrarla como secreto del repositorio."
+
+      - name: OWASP Dependency-Check (falla con CVSS >= 9)
+        if: env.NVD_API_KEY != ''
+        working-directory: 03_BACKEND_SPRINGBOOT
+        run: >
+          mvn -B org.owasp:dependency-check-maven:12.1.0:check
+          -DnvdApiKey=$NVD_API_KEY
+          -DfailBuildOnCVSS=9
+          -Dformats=HTML,JSON
+          -DossindexAnalyzerEnabled=false
+
+      - name: Publish Dependency-Check Report
+        if: always() && env.NVD_API_KEY != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: reporte-owasp-dependency-check
+          path: 03_BACKEND_SPRINGBOOT/target/dependency-check-report.*
+          if-no-files-found: warn
+
+  codeql-sast:
+    name: SAST CodeQL (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: java-kotlin
+            build-mode: none
+          - language: javascript-typescript
+            build-mode: none
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+          queries: security-extended
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:${{ matrix.language }}"
+
+  e2e-fullstack:
+    name: E2E Fullstack Playwright + Actuator (--fullstack)
+    runs-on: ubuntu-latest
+    needs: build-and-test
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Download Backend JAR
+        uses: actions/download-artifact@v4
+        with:
+          name: sigir-backend-jar
+          path: backend
+
+      - name: Start Backend (H2 en memoria, puerto 8080)
+        run: |
+          nohup java -jar backend/sigir-backend-1.0.0-SNAPSHOT.jar \
+            --spring.datasource.url="jdbc:h2:mem:e2e;MODE=PostgreSQL;DB_CLOSE_DELAY=-1" \
+            --spring.datasource.driver-class-name=org.h2.Driver \
+            --spring.datasource.username=sa --spring.datasource.password= \
+            --spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect \
+            --spring.jpa.hibernate.ddl-auto=create-drop \
+            --sigir.telemetria.habilitada=false > backend.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:8080/actuator/health > /dev/null && echo "Backend UP" && exit 0
+            sleep 2
+          done
+          echo "::error::El backend no respondió en 120 s"; tail -n 80 backend.log; exit 1
+
+      - name: Serve Frontend (puerto 3000)
+        run: nohup python -m http.server 3000 --directory 04_FRONTEND_UI > frontend.log 2>&1 &
+
+      - name: Install Playwright
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Run E2E Suite (frontend + backend/Actuator)
+        env:
+          SIGIR_BASE_URL: http://localhost:3000
+          SIGIR_API_URL: http://localhost:8080
+          SIGIR_QA_METRICS_OUT: qa-metrics.json
+        run: python 05_DESPLIEGUE_Y_SCRIPTS/test_fullstack_sigir_e2e.py --fullstack
+
+      - name: Publish E2E Logs & Metrics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reporte-e2e-fullstack
+          path: |
+            qa-metrics.json
+            backend.log
+          if-no-files-found: warn

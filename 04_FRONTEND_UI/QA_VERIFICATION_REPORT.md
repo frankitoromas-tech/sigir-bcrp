@@ -91,6 +91,64 @@ Se evaluaron las **5 vistas** a través de los **4 breakpoints canónicos** (`20
 
 ---
 
+## 5. Fase Backend / Actuator (`--fullstack`, Issue #6)
+
+La suite incorpora una quinta fase que verifica el backend Spring Boot de forma directa (sin navegador). Se activa solo con `--fullstack` o `SIGIR_FULLSTACK=1`; sin ese flag los 4 casos se reportan como `skipped`, de modo que la ejecución frontend-only sigue funcionando igual.
+
+| Caso | Endpoint | Aserción | Resultado (2026-12-08) |
+| :--- | :--- | :--- | :---: |
+| `test_phase5_actuator_health_up` | `GET /actuator/health` | `200`, `status=UP`, componente `db` presente | ✅ PASS |
+| `test_phase5_actuator_prometheus_metrics` | `GET /actuator/prometheus` | `200`, series `jvm_memory_used_bytes`, `http_server_requests_seconds`, `hikaricp_connections_active` y etiqueta `application="sigir-bcrp-backend"` | ✅ PASS |
+| `test_phase5_api_entidades_rechaza_sin_credenciales` | `GET /api/v1/entidades` | `401` sin cabecera `Authorization` | ✅ PASS |
+| `test_phase5_api_entidades_con_credenciales` | `GET /api/v1/entidades` | `200` JSON (lista) con usuario de respaldo `operador.noc` | ✅ PASS |
+
+> **Entorno de la evidencia:** `sigir-backend-1.0.0-SNAPSHOT.jar` levantado localmente en el puerto `18080` con H2 en memoria (`MODE=PostgreSQL`) y telemetría desactivada. Resultado: **`4 passed in 4.79s`**; sin `--fullstack`: **`4 skipped`**.
+
+---
+
+## 6. Observaciones Levantadas y Retroalimentación — Taller de Testing (60%+)
+
+Registro trazable de los hallazgos detectados durante el Taller de Testing, la evidencia antes/después y su estado de remediación.
+
+| ID | Observación detectada | Evidencia ANTES | Remediación / Evidencia DESPUÉS | Trazabilidad | Estado |
+| :---: | :--- | :--- | :--- | :--- | :---: |
+| **OBS-T01** | `maven-surefire-plugin` fallaba al lanzar el JVM fork cuando la ruta del proyecto contenía caracteres Unicode (`Φ`, `ñ`, espacios) en Linux/Windows. | El JVM *fork* de Surefire no arrancaba en rutas con caracteres no ASCII, por lo que la suite no llegaba a ejecutarse. | Se configuró `<forkCount>0</forkCount>` y `-Dnet.bytebuddy.experimental=true` (Mockito en JDK 21). `mvn test` ejecuta la suite completa en el mismo proceso. | `03_BACKEND_SPRINGBOOT/pom.xml` · commit `d30ef0b` | ✅ Levantada |
+| **OBS-T02** | Filas `<tr>` del frontend construidas con *template literals* sin sanitizar permitían inyección HTML/XSS con nombres de entidad maliciosos. | Un nombre con `<img onerror=…>` se renderizaba como HTML activo en las tablas. | Pipeline `escapeHTML` + `DOMPurify 3.0.9` (SRI `sha512`) aplicado a cada celda antes del `innerHTML`. | `04_FRONTEND_UI/SECURITY_AUDIT.md` (§3.1 Vector 1, §7.3) | ✅ Levantada |
+| **OBS-T03** | La sesión RBAC simulada en Playwright expiraba a mitad de la suite y provocaba redirecciones a `login.html` (tests intermitentes). | Las vistas protegidas podían redirigir a `login.html` durante la suite por la caducidad de la sesión simulada. | Se inyecta la sesión con TTL deslizante de 30 min (`session_created_at` / `session_expires_at`) mediante `add_init_script`, limpiándola solo en `login.html`. | `test_fullstack_sigir_e2e.py` (`shared_page`) | ✅ Levantada |
+| **OBS-T04** | Los errores del API devolvían cuerpos heterogéneos (texto plano / mapas ad hoc) sin estándar. | Respuestas 400/404/409 sin `type`, `title` ni `instance`. | `GlobalExceptionHandler` con `ProblemDetail` (RFC 7807) + metadatos normativos BCRP; cubierto por `IncidenteControllerTest`. | `GlobalExceptionHandler.java` · `IncidenteControllerTest.java` | ✅ Levantada |
+| **OBS-T05** | La suite E2E no verificaba el backend: Actuator, métricas y protección del API quedaban fuera de la prueba automatizada. | `test_fullstack_sigir_e2e.py` solo ejercía las 5 vistas HTML (35 casos). | Nueva Fase 5 `--fullstack` (sección 5): health, Prometheus, `401` sin credenciales y `200` autenticado. | `test_fullstack_sigir_e2e.py` (Issue #6) | ✅ Levantada |
+| **OBS-T06** | Diffs "fantasma" por mezcla de fin de línea CRLF/LF entre Windows y Linux. | `SftReportService.java` estaba versionado con CRLF (`git ls-files --eol` → `i/crlf`), y con `core.autocrlf=true` se generaban diffs de archivo completo. | `.gitattributes` en la raíz (`* text=auto eol=lf`, `*.sh` LF, `*.bat` CRLF, binarios marcados) y `git add --renormalize .`. Índice final: `116 i/lf`, `0 i/crlf`. | `.gitattributes` (Issue #6) | ✅ Levantada |
+
+**Resumen:** 6 observaciones registradas · 6 levantadas · **100% de remediación** (umbral del taller: 60%).
+
+---
+
+## 7. Cobertura del Backend y Pruebas de Seguridad (JaCoCo, Issue #4)
+
+`mvn clean verify` en `03_BACKEND_SPRINGBOOT` ejecuta la suite JUnit 5, genera el reporte HTML de JaCoCo en **`03_BACKEND_SPRINGBOOT/target/site/jacoco/index.html`** y detiene el build si la cobertura de líneas baja de **65 %**.
+
+| Métrica (2026-12-08) | Antes (24 tests) | Después (51 tests) |
+| :--- | :---: | :---: |
+| Cobertura de líneas | 64,9 % (849/1308) ❌ | **75,3 % (986/1309)** ✅ |
+| Paquete `security` (líneas) | — | 97,0 % |
+
+`SecurityIntegrationTest` (26 casos sobre el contexto Spring completo con H2) cubre:
+
+- `401` sin credenciales, con contraseña incorrecta o usuario inexistente, en `/api/v1/incidentes/**`, `/api/v1/reportes/**` y `/api/v1/entidades`.
+- `403` para roles fuera de `OPERADOR` / `SUPERVISOR` / `ADMIN` y para usuarios sin rol; acceso `200` para los tres roles operativos.
+- `/actuator/health` y `/v3/api-docs` públicos.
+- Respuestas RFC 7807 (`application/problem+json`) en `400`, `401` y `403`.
+- Inyección SQL en categoría, path variable y filtros de fecha; SQLi/XSS en texto libre almacenado como dato literal.
+
+| ID | Observación levantada | Antes | Después | Estado |
+| :---: | :--- | :--- | :--- | :---: |
+| **OBS-S01** | `401`/`403` sin cuerpo estructurado | Cuerpo vacío, `realm="Realm"` | `ProblemDetailSecurityHandler`: `problem+json` con metadatos BCRP, `realm="SIGIR - BCRP"` | ✅ Levantada |
+| **OBS-S02** | Path variable no numérica (`/incidentes/1 OR 1=1`) | HTTP **500** | HTTP **400** `malformed-request` | ✅ Levantada |
+| **OBS-S03** | Fecha mal formada en `/reportes/kpis`, `/indisponibilidad` y `/generar-sft` | HTTP **500** | HTTP **400** `malformed-request` | ✅ Levantada |
+| **OBS-S04** | JSON mal formado en `POST /incidentes` | HTTP **500** | HTTP **400** `malformed-request` | ✅ Levantada |
+
+---
+
 ## 🚀 Reproducibilidad en 1 Clic
 
 ```powershell
@@ -99,6 +157,9 @@ python 05_DESPLIEGUE_Y_SCRIPTS/test_fullstack_sigir_e2e.py
 
 # Opción 2: Ejecución mediante PyTest
 pytest 05_DESPLIEGUE_Y_SCRIPTS/test_fullstack_sigir_e2e.py -v
+
+# Opción 3: Incluir la Fase 5 de backend / Actuator (requiere el backend en ejecución)
+python 05_DESPLIEGUE_Y_SCRIPTS/test_fullstack_sigir_e2e.py --fullstack
 ```
 
 ---

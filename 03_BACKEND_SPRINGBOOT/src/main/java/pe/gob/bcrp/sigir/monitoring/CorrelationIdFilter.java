@@ -34,6 +34,13 @@ public class CorrelationIdFilter extends OncePerRequestFilter implements WebMvcC
     public static final String MDC_USER = "usuario";
     private static final Logger log = LoggerFactory.getLogger(CorrelationIdFilter.class);
 
+    /**
+     * Registra un interceptor que, antes de invocar al controlador, copia el nombre del usuario
+     * autenticado al MDC (clave {@code usuario}). Los usuarios anónimos se omiten y se conserva el valor
+     * {@code anonimo} asignado por el filtro.
+     *
+     * @param registry registro de interceptores de Spring MVC
+     */
     @Override
     public void addInterceptors(@NonNull InterceptorRegistry registry) {
         registry.addInterceptor(new HandlerInterceptor() {
@@ -50,6 +57,19 @@ public class CorrelationIdFilter extends OncePerRequestFilter implements WebMvcC
         });
     }
 
+    /**
+     * Asigna a la solicitud un identificador de correlación: reutiliza la cabecera
+     * {@code X-Correlation-Id} si viene informada y no está en blanco, o genera uno de 12 caracteres a
+     * partir de un UUID. Lo coloca en el MDC (clave {@code traceId}) y en la cabecera de respuesta. Al
+     * terminar registra método, URI, estado y duración (salvo para {@code /actuator/prometheus}) y limpia
+     * el MDC.
+     *
+     * @param request     solicitud HTTP
+     * @param response    respuesta HTTP
+     * @param filterChain cadena de filtros
+     * @throws ServletException si falla el procesamiento de la solicitud
+     * @throws IOException      si ocurre un error de E/S durante el procesamiento
+     */
     @Override
     protected void doFilterInternal(@NonNull HttpServletRequest request,
                                     @NonNull HttpServletResponse response,
