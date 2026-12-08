@@ -21,9 +21,22 @@ import java.util.stream.Collectors;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    /**
+     * Referencia normativa incluida en la propiedad {@code normativa} de cada respuesta de error.
+     */
     private static final String NORMATIVA_BCRP = "Circular BCRP N° 0014-2023";
+    /**
+     * Nombre del sistema incluido en la propiedad {@code sistema} de cada respuesta de error.
+     */
     private static final String SISTEMA_SIGIR = "SIGIR - Switch CCE";
 
+    /**
+     * Maneja {@link IllegalArgumentException} (argumento inválido o regla de negocio rechazada).
+     *
+     * @param ex excepción capturada; su mensaje se usa como detalle
+     * @param request petición HTTP en curso, usada para el campo {@code instance}
+     * @return {@link ProblemDetail} con HTTP 400 (Bad Request) y tipo {@code .../errors/bad-request}
+     */
     @ExceptionHandler(IllegalArgumentException.class)
     public ProblemDetail handleIllegalArgument(IllegalArgumentException ex, HttpServletRequest request) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
@@ -33,6 +46,13 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
+    /**
+     * Maneja {@link IllegalStateException} (conflicto en la máquina de estados o incidente activo).
+     *
+     * @param ex excepción capturada; su mensaje se usa como detalle
+     * @param request petición HTTP en curso, usada para el campo {@code instance}
+     * @return {@link ProblemDetail} con HTTP 409 (Conflict) y tipo {@code .../errors/state-conflict}
+     */
     @ExceptionHandler(IllegalStateException.class)
     public ProblemDetail handleIllegalState(IllegalStateException ex, HttpServletRequest request) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
@@ -42,6 +62,13 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
+    /**
+     * Maneja {@link EntityNotFoundException} (recurso inexistente).
+     *
+     * @param ex excepción capturada; su mensaje se usa como detalle
+     * @param request petición HTTP en curso, usada para el campo {@code instance}
+     * @return {@link ProblemDetail} con HTTP 404 (Not Found) y tipo {@code .../errors/not-found}
+     */
     @ExceptionHandler(EntityNotFoundException.class)
     public ProblemDetail handleEntityNotFound(EntityNotFoundException ex, HttpServletRequest request) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
@@ -51,6 +78,15 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
+    /**
+     * Maneja {@link MethodArgumentNotValidException} (falla de Bean Validation en el cuerpo de la petición).
+     *
+     * Añade la propiedad {@code invalidParams}, un mapa campo-mensaje; si un campo tiene varios errores se conserva el primero.
+     *
+     * @param ex excepción capturada, de la que se extraen los errores por campo
+     * @param request petición HTTP en curso, usada para el campo {@code instance}
+     * @return {@link ProblemDetail} con HTTP 400 (Bad Request) y tipo {@code .../errors/validation-error}
+     */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail handleValidationExceptions(MethodArgumentNotValidException ex, HttpServletRequest request) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
@@ -71,6 +107,15 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
+    /**
+     * Maneja cualquier {@link Exception} no contemplada por los demás manejadores.
+     *
+     * Usa el mensaje de la excepción como detalle o, si es {@code null}, un mensaje genérico.
+     *
+     * @param ex excepción capturada
+     * @param request petición HTTP en curso, usada para el campo {@code instance}
+     * @return {@link ProblemDetail} con HTTP 500 (Internal Server Error) y tipo {@code .../errors/internal-server-error}
+     */
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleGeneralException(Exception ex, HttpServletRequest request) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
@@ -83,6 +128,15 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
+    /**
+     * Añade al {@link ProblemDetail} los metadatos regulatorios comunes.
+     *
+     * Establece las propiedades {@code normativa}, {@code sistema} y {@code timestamp} (instante UTC en ISO-8601) y,
+     * si la petición y su URI no son {@code null}, el campo {@code instance}.
+     *
+     * @param problem detalle de problema a enriquecer (se modifica in situ)
+     * @param request petición HTTP en curso; puede ser {@code null}
+     */
     private void enriquecerMetadatosNormativos(ProblemDetail problem, HttpServletRequest request) {
         problem.setProperty("normativa", NORMATIVA_BCRP);
         problem.setProperty("sistema", SISTEMA_SIGIR);

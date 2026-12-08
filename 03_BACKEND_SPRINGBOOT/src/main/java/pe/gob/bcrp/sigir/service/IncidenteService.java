@@ -28,6 +28,17 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 
+/**
+ * Implementación del ciclo de vida de incidentes regulatorios del Switch CCE.
+ *
+ * Gestiona el registro manual y automático de incidentes, la máquina de estados
+ * ({@code REGISTRADO}, {@code EN_EVALUACION}, {@code EN_MITIGACION}, {@code RESUELTO},
+ * {@code CERRADO}) y el historial inmutable de transiciones ({@link HistorialEstado}).
+ * Opcionalmente publica métricas a través de {@link SigirMetricsService}.
+ *
+ * Los códigos de ticket tienen la forma {@code INC-yyyyMMdd-correlativo} y su correlativo se
+ * mantiene en memoria.
+ */
 @Service
 public class IncidenteService implements IIncidenteService {
 
@@ -40,11 +51,24 @@ public class IncidenteService implements IIncidenteService {
     private final HistorialEstadoRepository historialRepository;
     private SigirMetricsService metricsService;
 
+    /**
+     * Inyecta el servicio de métricas. Es opcional: si no está disponible no se publican métricas.
+     *
+     * @param metricsService servicio de métricas Micrometer
+     */
     @Autowired(required = false)
     public void setMetricsService(SigirMetricsService metricsService) {
         this.metricsService = metricsService;
     }
 
+    /**
+     * Crea el servicio con sus repositorios.
+     *
+     * @param incidenteRepository  repositorio de incidentes
+     * @param entidadRepository    repositorio de entidades financieras
+     * @param categoriaRepository  repositorio de categorías de incidente
+     * @param historialRepository  repositorio del historial de estados
+     */
     public IncidenteService(IncidenteRepository incidenteRepository,
                             EntidadFinancieraRepository entidadRepository,
                             CategoriaIncidenteRepository categoriaRepository,
@@ -55,6 +79,9 @@ public class IncidenteService implements IIncidenteService {
         this.historialRepository = historialRepository;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Transactional(readOnly = true)
     public List<IncidenteResponseDTO> listarTodos() {
         return incidenteRepository.findAll().stream()
@@ -62,6 +89,12 @@ public class IncidenteService implements IIncidenteService {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * El filtrado por estado distinto de {@code CERRADO} se realiza en memoria sobre el resultado de
+     * {@code findAll()}.
+     */
     @Transactional(readOnly = true)
     public List<IncidenteResponseDTO> listarActivos() {
         return incidenteRepository.findAll().stream()
@@ -70,6 +103,9 @@ public class IncidenteService implements IIncidenteService {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Transactional(readOnly = true)
     public IncidenteResponseDTO obtenerPorId(Long id) {
         Incidente inc = incidenteRepository.findById(id)
@@ -77,11 +113,21 @@ public class IncidenteService implements IIncidenteService {
         return mapearADto(inc);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Transactional(readOnly = true)
     public boolean existeIncidenteAbiertoParaEntidad(Long idEntidad) {
         return incidenteRepository.existeIncidenteAbiertoParaEntidad(idEntidad);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * El incidente se crea con origen {@code MANUAL_OPERADOR}, estado {@code REGISTRADO}, fecha de
+     * detección igual al instante actual y un ticket generado automáticamente. Registra el historial
+     * inicial y, si hay servicio de métricas, incrementa el contador de incidentes manuales.
+     */
     @Transactional
     public IncidenteResponseDTO registrarIncidenteManual(IncidenteRegistroDTO dto, String usuario) {
         EntidadFinanciera entidad = entidadRepository.findById(dto.getIdEntidad())
@@ -121,6 +167,15 @@ public class IncidenteService implements IIncidenteService {
         return mapearADto(guardado);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * Usa la categoría normativa {@code DISP_SERV}, que se crea si no existe. El incidente se crea con
+     * severidad {@code CRITICA}, origen {@code AUTOMATICO}, servicio afectado
+     * {@code SWITCH_PAGOS_INTEROPERABLES}, impacto estimado fijo de 1000 usuarios, inicio un minuto antes
+     * de la detección y usuario creador {@code SISTEMA_TELEMETRIA_DAEMON}. No valida si ya existe un
+     * incidente abierto; esa verificación corresponde al invocador.
+     */
     @Transactional
     public Incidente registrarIncidenteAutomatico(EntidadFinanciera entidad, String motivoFalla, String trazaError) {
         CategoriaIncidente catDisp = categoriaRepository.findByCodigoNormativo("DISP_SERV")
@@ -159,6 +214,12 @@ public class IncidenteService implements IIncidenteService {
         return guardado;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * Al pasar a {@code RESUELTO} o {@code CERRADO} se establece la fecha de solución con el valor del
+     * DTO o, si es nulo, con el instante actual.
+     */
     @Transactional
     public IncidenteResponseDTO cambiarEstado(Long idIncidente, CambioEstadoDTO dto, String usuario) {
         Incidente inc = incidenteRepository.findById(idIncidente)
@@ -182,11 +243,20 @@ public class IncidenteService implements IIncidenteService {
         return mapearADto(actualizado);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * No verifica que el incidente exista: para un identificador inexistente devuelve una lista vacía.
+     */
     @Transactional(readOnly = true)
     public List<HistorialEstado> obtenerTrazabilidad(Long idIncidente) {
         return historialRepository.findByIncidenteIdIncidenteOrderByFechaTransicionAsc(idIncidente);
     }
 
+    /**
+     * Persiste un registro inmutable de historial para una transición de estado. El estado anterior
+     * es nulo en el registro inicial del incidente.
+     */
     private void registrarHistorial(Incidente inc, EstadoIncidente ant, EstadoIncidente nuevo, String usuario, String comentario) {
         HistorialEstado h = HistorialEstado.builder()
                 .incidente(inc)
@@ -199,6 +269,12 @@ public class IncidenteService implements IIncidenteService {
         historialRepository.save(h);
     }
 
+    /**
+     * Valida la máquina de estados. Transiciones permitidas: {@code REGISTRADO} hacia
+     * {@code EN_EVALUACION} o {@code EN_MITIGACION}; {@code EN_EVALUACION} hacia {@code EN_MITIGACION}
+     * o {@code RESUELTO}; {@code EN_MITIGACION} hacia {@code RESUELTO}; {@code RESUELTO} hacia
+     * {@code CERRADO} o de vuelta a {@code EN_MITIGACION}. {@code CERRADO} es terminal.
+     */
     private void validarTransicionEstado(EstadoIncidente actual, EstadoIncidente destino) {
         if (actual == destino) {
             throw new IllegalArgumentException("El incidente ya se encuentra en estado: " + actual);
@@ -218,12 +294,20 @@ public class IncidenteService implements IIncidenteService {
         }
     }
 
+    /**
+     * Genera el código de ticket {@code INC-yyyyMMdd-correlativo} a partir de la fecha actual y de un
+     * contador atómico en memoria (se reinicia al reiniciar la aplicación).
+     */
     private String generarCodigoTicket() {
         String fecha = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
         long correlativo = CONTADOR_TICKETS.getAndIncrement();
         return "INC-" + fecha + "-" + correlativo;
     }
 
+    /**
+     * Convierte la entidad {@link Incidente} en su DTO de respuesta, aplanando los datos de entidad
+     * y categoría.
+     */
     private IncidenteResponseDTO mapearADto(Incidente i) {
         return IncidenteResponseDTO.builder()
                 .idIncidente(i.getIdIncidente())

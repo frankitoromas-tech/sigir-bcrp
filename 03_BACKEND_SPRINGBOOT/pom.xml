@@ -120,6 +120,41 @@
                     <argLine>-Dnet.bytebuddy.experimental=true</argLine>
                 </configuration>
             </plugin>
+
+            <!-- Documentación técnica del código (Anexo obligatorio, Issue #10).
+                 mvn javadoc:javadoc -> target/site/apidocs/index.html -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <configuration>
+                    <source>17</source>
+                    <encoding>UTF-8</encoding>
+                    <docencoding>UTF-8</docencoding>
+                    <charset>UTF-8</charset>
+                    <locale>es_PE</locale>
+                    <show>protected</show>
+                    <failOnError>true</failOnError>
+                    <!-- Sintaxis, HTML y referencias estrictas; no exige comentario en cada getter/setter -->
+                    <doclint>all,-missing</doclint>
+                    <windowtitle>SIGIR - BCRP · Documentación Técnica del Backend</windowtitle>
+                    <doctitle>SIGIR - BCRP: Sistema Integral de Gestión de Incidentes Regulatorios (Switch CCE)</doctitle>
+                    <bottom>Curso Integrador I - Sistemas Software (UTP) · Circular BCRP N° 0014-2023</bottom>
+                    <groups>
+                        <group>
+                            <title>Dominio y Persistencia</title>
+                            <packages>pe.gob.bcrp.sigir.domain*:pe.gob.bcrp.sigir.repository</packages>
+                        </group>
+                        <group>
+                            <title>Servicios y Procesos de Negocio</title>
+                            <packages>pe.gob.bcrp.sigir.service:pe.gob.bcrp.sigir.worker</packages>
+                        </group>
+                        <group>
+                            <title>API REST, Seguridad y Observabilidad</title>
+                            <packages>pe.gob.bcrp.sigir.web*:pe.gob.bcrp.sigir.security:pe.gob.bcrp.sigir.monitoring</packages>
+                        </group>
+                    </groups>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 </project>
