@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Cabeceras Meta de Seguridad HTTP / Navegador (AppSec BCRP Standard) -->
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
-    <meta http-equiv="X-Frame-Options" content="DENY">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Infraestructura &amp; Pasarelas Interbancarias | SIGIR - BCRP</title>
     <!-- Fuentes Google: Plus Jakarta Sans, Inter y JetBrains Mono -->
@@ -21,7 +20,7 @@
            Estándar de Misión Crítica: Banco Central de Reserva del Perú (BCRP)
            ========================================================================== */
         
-        /* 1. PAN SUPERIOR: Barra Unificada de Contexto, Filtros y Diagnóstico */
+        /* 1. PAN SUPERIOR: Barra de contexto y filtros */
         .infra-header-bar {
             background: rgba(15, 23, 42, 0.82);
             backdrop-filter: blur(16px);
@@ -150,21 +149,6 @@
             display: flex;
             align-items: center;
             gap: 8px;
-        }
-
-        .btn-diagnostico {
-            background: rgba(56, 189, 248, 0.12);
-            border: 1px solid rgba(56, 189, 248, 0.35);
-            color: #38BDF8;
-            font-weight: 600;
-            transition: all 140ms ease-out;
-        }
-
-        .btn-diagnostico:hover {
-            background: rgba(56, 189, 248, 0.22);
-            border-color: #38BDF8;
-            color: #7DD3FC;
-            transform: translateY(-1px);
         }
 
         /* 2. RELLENO DEL SANDWICH: NÚCLEO CENTRAL HERO (SWITCH CCE) */
@@ -706,11 +690,10 @@
                         <rect x="9" y="26.5" width="18" height="1.5" rx="0.5" fill="#E2B357"/>
                     </svg>
                 </span>
-                <span class="badge-text">BCRP REGULATORIO</span>
             </div>
             <div class="brand-title">
-                <h1>SIGIR - BCRP</h1>
-                <p>Supervisión Switch CCE &bull; ISO 20022</p>
+                <h1>SIGIR</h1>
+                <p>Gestión de incidentes</p>
             </div>
         </div>
 
@@ -720,6 +703,7 @@
                 <svg class="icon-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
                 <span>Consola NOC</span>
             </a>
+            <a href="usuarios.html" class="nav-tab admin-users-nav" hidden>Usuarios</a>
             <a href="infraestructura.html" class="nav-tab active">
                 <svg class="icon-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
                 <span>Infraestructura</span>
@@ -768,8 +752,8 @@
             <!-- Dropdown de Sesión de Usuario Unificado -->
             <div class="header-user-dropdown" id="headerUserDropdown">
                 <button class="header-user-trigger" id="btnUserMenuTrigger" type="button" aria-haspopup="true" aria-expanded="false" title="Cuenta de usuario y sesión">
-                    <div class="user-avatar-circle" id="headerUserAvatar">FV</div>
-                    <span class="user-name-compact" id="headerUserName">Frank Vargas</span>
+                    <div class="user-avatar-circle" id="headerUserAvatar">US</div>
+                    <span class="user-name-compact" id="headerUserName">Usuario</span>
                     <svg class="chevron-down-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="6 9 12 15 18 9"></polyline>
                     </svg>
@@ -779,9 +763,9 @@
                     <div class="user-popover-header">
                         <div class="user-popover-avatar" id="popoverUserAvatar">FV</div>
                         <div class="user-popover-info">
-                            <div class="user-popover-name" id="popoverUserName">Frank Vargas Huamán</div>
-                            <div class="user-popover-role" id="popoverUserRole">Arquitecto de Software &amp; NOC Lead</div>
-                            <div class="user-popover-email" id="popoverUserEmail">frank.vargas@bcrp.gob.pe</div>
+                            <div class="user-popover-name" id="popoverUserName">Cuenta autenticada</div>
+                            <div class="user-popover-role" id="popoverUserRole">Sesión activa</div>
+                            <div class="user-popover-email" id="popoverUserEmail"></div>
                         </div>
                     </div>
 
@@ -794,26 +778,19 @@
                                 <span class="status-dot online" id="backendStatusDot"></span>
                                 Estado de Conexión:
                             </span>
-                            <span class="status-indicator-value" id="backendStatusText">Operativo (En Línea)</span>
+                            <span class="status-indicator-value" id="backendStatusText">Comprobando…</span>
                         </div>
                         <div class="status-indicator-row sub">
-                            <span class="status-sub-label">Sede / Red:</span>
-                            <span class="status-sub-val" id="popoverDomainText">Red Central BCRP</span>
+                            <span class="status-sub-label">Origen de sesión:</span>
+                            <span class="status-sub-val" id="popoverDomainText">Mismo origen</span>
                         </div>
                     </div>
 
                     <div class="user-popover-divider"></div>
 
                     <div class="user-popover-actions">
-                        <button type="button" class="user-menu-item" id="btnMenuCambiarRol" onclick="AuthRBAC.abrirModalRoles(); AuthRBAC.cerrarMenuUsuario();">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                                <circle cx="8.5" cy="7" r="4"></circle>
-                                <polyline points="17 11 19 13 23 9"></polyline>
-                            </svg>
-                            <span>Cambiar Perfil Institucional</span>
-                        </button>
-                        <button type="button" class="user-menu-item logout" id="btnMenuCerrarSesion" onclick="AuthRBAC.cerrarSesion()">
+                        <a class="user-menu-item" id="btnMenuUsuarios" href="usuarios.html" role="menuitem" hidden>Usuarios</a>
+                        <button type="button" class="user-menu-item logout" id="btnMenuCerrarSesion" role="menuitem" onclick="AuthRBAC.logout()">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
                                 <polyline points="16 17 21 12 16 7"></polyline>
@@ -831,7 +808,7 @@
     <main class="dashboard-main main-layout">
         
         <!-- ====================================================================
-             1. PAN SUPERIOR: Barra Compacta de Filtrado y Diagnóstico Rápido
+             1. PAN SUPERIOR: Barra compacta de filtros
              ==================================================================== -->
         <section class="infra-header-bar" aria-label="Control y Estado de Pasarelas">
             <div class="infra-title-block">
@@ -839,11 +816,11 @@
                     <h2>Mapa de Infraestructura &amp; Pasarelas Interbancarias</h2>
                     <span class="infra-live-pill" id="pillEstadoGeneral">
                         <span class="status-dot online"></span>
-                        <span id="txtPasarelasOperativas">4 de 4 Pasarelas Operativas</span>
+                        <span id="txtPasarelasOperativas">Escenario con 4 pasarelas</span>
                     </span>
-                    <span class="infra-badge-iso">Switch CCE &bull; ISO 20022</span>
+                    <span class="infra-badge-iso">Datos de demostración</span>
                 </div>
-                <p class="infra-subtitle">Supervisión en tiempo real del Switch Central CCE con la banca privada y cajas municipales bajo estándar ISO 20022 y Circular BCRP 0014-2023.</p>
+                <p class="infra-subtitle">Vista de ejemplo. No consulta pasarelas ni entidades financieras reales.</p>
             </div>
 
             <div class="infra-control-cluster">
@@ -855,7 +832,7 @@
                     </button>
                     <button type="button" class="infra-filter-btn" id="btnFiltroOperativas" data-filter="operativas" onclick="filtrarPasarelas('operativas', this)">
                         <span class="status-dot online"></span>
-                        <span>100% Operativas</span>
+                        <span>Operativas</span>
                         <span class="filter-count" id="countOperativas">4</span>
                     </button>
                     <button type="button" class="infra-filter-btn" id="btnFiltroContingencia" data-filter="contingencia" onclick="filtrarPasarelas('contingencia', this)">
@@ -866,15 +843,6 @@
                 </div>
 
                 <div class="infra-actions-strip">
-                    <button type="button" class="btn btn-diagnostico btn-sm" id="btnDiagnosticoRapido" onclick="ejecutarDiagnosticoRapido()" title="Ejecutar diagnóstico rápido de enlaces interbancarios">
-                        <svg class="icon-svg icon-refresh-diag" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
-                            <path d="M3 3v5h5"></path>
-                            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
-                            <path d="M16 16h5v5"></path>
-                        </svg>
-                        <span>Diagnóstico Rápido</span>
-                    </button>
                     <a href="index.html" class="btn btn-secondary btn-sm" title="Volver a la Consola NOC Central">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="19" y1="12" x2="5" y2="12"></line>
@@ -902,19 +870,19 @@
                     </div>
                     <div>
                         <div class="infra-hero-tag-row">
-                            <span class="infra-tag gold">Switch Interbancario Nacional</span>
-                            <span class="infra-badge-iso">Estándar ISO 20022</span>
+                            <span class="infra-tag gold">Demostración</span>
+                            <span class="infra-badge-iso">Sin conexión operativa</span>
                         </div>
-                        <h3 class="infra-hero-title">Cámara de Compensación Electrónica (CCE Central)</h3>
-                        <span class="infra-hero-sub">Plataforma Matriz de Enlace e Interoperabilidad Inmediata BCRP</span>
+                        <h3 class="infra-hero-title">Infraestructura interbancaria</h3>
+                        <span class="infra-hero-sub">Pasarelas interbancarias · datos de ejemplo</span>
                     </div>
                 </div>
                 <div class="infra-hero-status">
                     <span class="status-pill-human">
                         <span class="micro-dot-pulse"></span>
-                        <span>Operación Normal 100%</span>
+                        <span>Escenario operativo de ejemplo</span>
                     </span>
-                    <span class="infra-hero-meta">Disponibilidad 99.999% &bull; SLA Cumplido &bull; Ciclo Activo</span>
+                    <span class="infra-hero-meta">Métricas ilustrativas; no representan una medición en producción.</span>
                 </div>
             </div>
 
@@ -928,9 +896,9 @@
                         </svg>
                     </div>
                     <div class="kpi-body">
-                        <span class="kpi-label">Volumen Compensado en Soles</span>
-                        <span class="kpi-val gold" id="kpiVolumenSoles">S/ 148,920,400.00</span>
-                        <span class="kpi-note">Liquidación bruta acumulada en ciclo diario BCRP</span>
+                        <span class="kpi-label">Volumen procesado</span>
+                        <span class="kpi-val gold" id="kpiVolumenSoles">Ejemplo</span>
+                        <span class="kpi-note">Valor de ejemplo</span>
                     </div>
                 </div>
 
@@ -942,9 +910,9 @@
                         </svg>
                     </div>
                     <div class="kpi-body">
-                        <span class="kpi-label">Latencia de Procesamiento</span>
-                        <span class="kpi-val emerald" id="kpiLatenciaCCE">12 ms</span>
-                        <span class="kpi-note">Tiempo de conmutación interbancaria inmediata</span>
+                        <span class="kpi-label">Latencia</span>
+                        <span class="kpi-val emerald" id="kpiLatenciaCCE">Ejemplo</span>
+                        <span class="kpi-note">Valor de ejemplo</span>
                     </div>
                 </div>
 
@@ -955,9 +923,9 @@
                         </svg>
                     </div>
                     <div class="kpi-body">
-                        <span class="kpi-label">Disponibilidad en Tiempo Real</span>
-                        <span class="kpi-val sky">99.999%</span>
-                        <span class="kpi-note">Arquitectura activo-activo sin pérdida de mensajes</span>
+                        <span class="kpi-label">Disponibilidad</span>
+                        <span class="kpi-val sky">Ejemplo</span>
+                        <span class="kpi-note">Valor de ejemplo</span>
                     </div>
                 </div>
 
@@ -969,8 +937,8 @@
                     </div>
                     <div class="kpi-body">
                         <span class="kpi-label">Capacidad y Rendimiento</span>
-                        <span class="kpi-val">4,500 TPS</span>
-                        <span class="kpi-note">Carga pico garantizada con liquidación inmediata</span>
+                        <span class="kpi-val">Ejemplo</span>
+                        <span class="kpi-note">Valor de ejemplo</span>
                     </div>
                 </div>
             </div>
@@ -998,7 +966,7 @@
                         </div>
                         <span class="status-pill-human" id="badgeBcpInfra">
                             <span class="micro-dot-pulse"></span>
-                            <span>100% Operativa</span>
+                            <span>Operativa · ejemplo</span>
                         </span>
                     </div>
 
@@ -1016,7 +984,7 @@
                     <div class="bank-health-wrap">
                         <div class="bank-health-meta">
                             <span class="bank-health-label">Salud Operacional de Enlace</span>
-                            <span class="bank-health-val font-mono">100% Óptima</span>
+                            <span class="bank-health-val font-mono">Ejemplo</span>
                         </div>
                         <div class="bank-health-track">
                             <div class="bank-health-fill" style="width: 100%;"></div>
@@ -1038,7 +1006,7 @@
                             <span class="metric-val">12.4M ops (S/ 58.2M)</span>
                         </div>
                         <div class="metric-cell">
-                            <span class="metric-lbl">Protocolo Activo</span>
+                            <span class="metric-lbl">Protocolo de ejemplo</span>
                             <span class="metric-val gold">ISO 20022 pacs.008</span>
                         </div>
                     </div>
@@ -1047,14 +1015,14 @@
                 <div class="bank-card-footer">
                     <div class="channel-secure-badge">
                         <span class="channel-dot"></span>
-                        <span>Canal Cifrado CCE Activo &bull; Validación Institucional Mutua</span>
+                        <span>Canal de demostración</span>
                     </div>
-                    <button class="btn-forense" type="button" onclick="abrirModalDetalleForense('bcp')" title="Inspeccionar telemetría y bitácora técnica de enlace">
+                    <button class="btn-forense" type="button" onclick="abrirModalDetalleForense('bcp')" title="Ver información ilustrativa de la pasarela">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="11" cy="11" r="8"></circle>
                             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                         </svg>
-                        <span>Ver Detalle Forense</span>
+                        <span>Ver detalles</span>
                     </button>
                 </div>
             </article>
@@ -1075,7 +1043,7 @@
                         </div>
                         <span class="status-pill-human">
                             <span class="micro-dot-pulse"></span>
-                            <span>100% Operativa</span>
+                            <span>Operativa · ejemplo</span>
                         </span>
                     </div>
 
@@ -1093,7 +1061,7 @@
                     <div class="bank-health-wrap">
                         <div class="bank-health-meta">
                             <span class="bank-health-label">Salud Operacional de Enlace</span>
-                            <span class="bank-health-val font-mono">100% Óptima</span>
+                            <span class="bank-health-val font-mono">Ejemplo</span>
                         </div>
                         <div class="bank-health-track">
                             <div class="bank-health-fill" style="width: 100%;"></div>
@@ -1115,7 +1083,7 @@
                             <span class="metric-val">7.6M ops (S/ 36.4M)</span>
                         </div>
                         <div class="metric-cell">
-                            <span class="metric-lbl">Protocolo Activo</span>
+                            <span class="metric-lbl">Protocolo de ejemplo</span>
                             <span class="metric-val gold">ISO 20022 pacs.008</span>
                         </div>
                     </div>
@@ -1124,14 +1092,14 @@
                 <div class="bank-card-footer">
                     <div class="channel-secure-badge">
                         <span class="channel-dot"></span>
-                        <span>Canal Cifrado CCE Activo &bull; Validación Institucional Mutua</span>
+                        <span>Canal de demostración</span>
                     </div>
-                    <button class="btn-forense" type="button" onclick="abrirModalDetalleForense('bbva')" title="Inspeccionar telemetría y bitácora técnica de enlace">
+                    <button class="btn-forense" type="button" onclick="abrirModalDetalleForense('bbva')" title="Ver información ilustrativa de la pasarela">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="11" cy="11" r="8"></circle>
                             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                         </svg>
-                        <span>Ver Detalle Forense</span>
+                        <span>Ver detalles</span>
                     </button>
                 </div>
             </article>
@@ -1154,7 +1122,7 @@
                         </div>
                         <span class="status-pill-human">
                             <span class="micro-dot-pulse"></span>
-                            <span>100% Operativa</span>
+                            <span>Operativa · ejemplo</span>
                         </span>
                     </div>
 
@@ -1172,7 +1140,7 @@
                     <div class="bank-health-wrap">
                         <div class="bank-health-meta">
                             <span class="bank-health-label">Salud Operacional de Enlace</span>
-                            <span class="bank-health-val font-mono">100% Óptima</span>
+                            <span class="bank-health-val font-mono">Ejemplo</span>
                         </div>
                         <div class="bank-health-track">
                             <div class="bank-health-fill" style="width: 100%;"></div>
@@ -1194,7 +1162,7 @@
                             <span class="metric-val">4.9M ops (S/ 24.8M)</span>
                         </div>
                         <div class="metric-cell">
-                            <span class="metric-lbl">Protocolo Activo</span>
+                            <span class="metric-lbl">Protocolo de ejemplo</span>
                             <span class="metric-val gold">ISO 20022 pacs.008</span>
                         </div>
                     </div>
@@ -1203,14 +1171,14 @@
                 <div class="bank-card-footer">
                     <div class="channel-secure-badge">
                         <span class="channel-dot"></span>
-                        <span>Canal Cifrado CCE Activo &bull; Validación Institucional Mutua</span>
+                        <span>Canal de demostración</span>
                     </div>
-                    <button class="btn-forense" type="button" onclick="abrirModalDetalleForense('interbank')" title="Inspeccionar telemetría y bitácora técnica de enlace">
+                    <button class="btn-forense" type="button" onclick="abrirModalDetalleForense('interbank')" title="Ver información ilustrativa de la pasarela">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="11" cy="11" r="8"></circle>
                             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                         </svg>
-                        <span>Ver Detalle Forense</span>
+                        <span>Ver detalles</span>
                     </button>
                 </div>
             </article>
@@ -1236,7 +1204,7 @@
                         </div>
                         <span class="status-pill-human">
                             <span class="micro-dot-pulse"></span>
-                            <span>100% Operativa</span>
+                            <span>Operativa · ejemplo</span>
                         </span>
                     </div>
 
@@ -1254,7 +1222,7 @@
                     <div class="bank-health-wrap">
                         <div class="bank-health-meta">
                             <span class="bank-health-label">Salud Operacional de Enlace</span>
-                            <span class="bank-health-val font-mono">100% Óptima</span>
+                            <span class="bank-health-val font-mono">Ejemplo</span>
                         </div>
                         <div class="bank-health-track">
                             <div class="bank-health-fill" style="width: 100%;"></div>
@@ -1276,7 +1244,7 @@
                             <span class="metric-val">1.27M ops (S/ 8.9M)</span>
                         </div>
                         <div class="metric-cell">
-                            <span class="metric-lbl">Protocolo Activo</span>
+                            <span class="metric-lbl">Protocolo de ejemplo</span>
                             <span class="metric-val gold">ISO 20022 pacs.008</span>
                         </div>
                     </div>
@@ -1285,14 +1253,14 @@
                 <div class="bank-card-footer">
                     <div class="channel-secure-badge">
                         <span class="channel-dot"></span>
-                        <span>Canal Cifrado Macro-Regional Activo &bull; Validación Institucional Mutua</span>
+                        <span>Canal de demostración</span>
                     </div>
-                    <button class="btn-forense" type="button" onclick="abrirModalDetalleForense('cajas')" title="Inspeccionar telemetría y bitácora técnica de enlace">
+                    <button class="btn-forense" type="button" onclick="abrirModalDetalleForense('cajas')" title="Ver información ilustrativa de la pasarela">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="11" cy="11" r="8"></circle>
                             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                         </svg>
-                        <span>Ver Detalle Forense</span>
+                        <span>Ver detalles</span>
                     </button>
                 </div>
             </article>
@@ -1300,23 +1268,23 @@
         </section>
 
         <!-- ====================================================================
-             4. PAN INFERIOR: Sello y Regulación Institucional BCRP
+             4. PAN INFERIOR: Nota sobre los datos
              ==================================================================== -->
         <footer class="infra-footer-dock">
             <div style="display: flex; align-items: center; gap: 8px;">
                 <span class="status-dot online"></span>
-                <span>Supervisión Continua de Pasarelas &bull; Subgerencia de Operaciones de Pago BCRP &bull; Circular BCRP N° 0014-2023 (Art. 12 &amp; 14)</span>
+                <span>Vista de demostración. No consulta pasarelas bancarias ni sistemas del BCRP.</span>
             </div>
             <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-                <span>Liquidación Bruta en Tiempo Real (LBTR)</span>
+                <span>Datos no operativos</span>
                 <span style="color: rgba(255, 255, 255, 0.2);">&bull;</span>
-                <span class="dock-author-tag">Frank Vargas Huamán (Frankosyni @frankitoromas-tech)</span>
+                <span class="dock-author-tag">SIGIR · Entorno de demostración</span>
             </div>
         </footer>
 
     </main>
 
-    <!-- Modal: Detalle Técnico Forense de Pasarela Bancaria -->
+    <!-- Modal: Detalle de ejemplo de pasarela -->
     <div class="modal-overlay" id="modalDetalleForense" role="dialog" aria-modal="true" aria-labelledby="tituloModalForense">
         <div class="modal-card modal-lg forense-modal-card">
             <div class="modal-header">
@@ -1324,10 +1292,10 @@
                     <div id="modalForenseLogoBox"></div>
                     <div>
                         <h3 id="tituloModalForense" style="margin:0; font-size:1.02rem; font-weight:800; color:#F8FAFC;">
-                            Dictamen Técnico de Enlace &bull; Pasarela Bancaria
+                            Detalle de pasarela
                         </h3>
                         <p id="subtituloModalForense" style="margin:2px 0 0 0; font-size:0.73rem; color:#94A3B8;">
-                            Inspección Operacional y Cumplimiento Normativo BCRP Circular 0014-2023
+                            Datos de ejemplo; no hay conexión con la red bancaria.
                         </p>
                     </div>
                 </div>
@@ -1350,52 +1318,46 @@
                     <div style="display:flex; flex-direction:column; gap:3px;">
                         <div style="display:flex; align-items:center; gap:7px; font-size:0.82rem; font-weight:800; color:#10B981; letter-spacing:0.02em;">
                             <span class="status-dot online"></span>
-                            <span id="modalForenseEstadoTexto">ENLACE 100% OPERATIVO Y HOMOLOGADO BCRP</span>
+                            <span id="modalForenseEstadoTexto">ESCENARIO DE DEMOSTRACIÓN · SIN VERIFICACIÓN</span>
                         </div>
                         <div style="font-size:0.73rem; color:#94A3B8;">
-                            Sondeo CCE: <span id="modalForenseTimestamp" class="font-mono">--:--:-- PET</span> &bull; Canal de Contingencia: <strong style="color:#10B981;">En Espera Activa</strong>
+                            Hora local: <span id="modalForenseTimestamp" class="font-mono">--:--:-- PET</span> &bull; Estado ilustrativo
                         </div>
                     </div>
                 </div>
 
                 <div class="audit-kpi-grid" style="display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:14px;">
                     <div style="background:#0B0F17; border:1px solid rgba(255,255,255,0.07); border-radius:8px; padding:10px 12px; display:flex; flex-direction:column; gap:3px;">
-                        <div style="font-size:0.65rem; color:#64748B; font-weight:600; text-transform:uppercase;">Latencia Actual</div>
+                        <div style="font-size:0.65rem; color:#64748B; font-weight:600; text-transform:uppercase;">Latencia de ejemplo</div>
                         <div id="modalForenseLatencia" style="font-size:1.05rem; font-weight:800; font-family:'JetBrains Mono',monospace; color:#10B981;">-- ms</div>
-                        <div style="font-size:0.65rem; color:#94A3B8;">Umbral SLA: &lt; 50 ms</div>
+                        <div style="font-size:0.65rem; color:#94A3B8;">Dato no medido</div>
                     </div>
                     <div style="background:#0B0F17; border:1px solid rgba(255,255,255,0.07); border-radius:8px; padding:10px 12px; display:flex; flex-direction:column; gap:3px;">
-                        <div style="font-size:0.65rem; color:#64748B; font-weight:600; text-transform:uppercase;">Tasa de Éxito</div>
-                        <div style="font-size:1.05rem; font-weight:800; font-family:'JetBrains Mono',monospace; color:#E2B357;">99.98%</div>
-                        <div style="font-size:0.65rem; color:#94A3B8;">Cero rechazos técnicos</div>
+                        <div style="font-size:0.65rem; color:#64748B; font-weight:600; text-transform:uppercase;">Tasa de éxito</div>
+                        <div style="font-size:1.05rem; font-weight:800; font-family:'JetBrains Mono',monospace; color:#E2B357;">Ejemplo</div>
+                        <div style="font-size:0.65rem; color:#94A3B8;">Dato no medido</div>
                     </div>
                     <div style="background:#0B0F17; border:1px solid rgba(255,255,255,0.07); border-radius:8px; padding:10px 12px; display:flex; flex-direction:column; gap:3px;">
-                        <div style="font-size:0.65rem; color:#64748B; font-weight:600; text-transform:uppercase;">Estándar Mensajes</div>
-                        <div style="font-size:1.05rem; font-weight:800; font-family:'JetBrains Mono',monospace; color:#38BDF8;">ISO 20022</div>
-                        <div style="font-size:0.65rem; color:#94A3B8;">pacs.008 / camt.053</div>
+                        <div style="font-size:0.65rem; color:#64748B; font-weight:600; text-transform:uppercase;">Protocolo</div>
+                        <div style="font-size:1.05rem; font-weight:800; font-family:'JetBrains Mono',monospace; color:#38BDF8;">Ejemplo</div>
+                        <div style="font-size:0.65rem; color:#94A3B8;">Sin verificación</div>
                     </div>
                     <div style="background:#0B0F17; border:1px solid rgba(255,255,255,0.07); border-radius:8px; padding:10px 12px; display:flex; flex-direction:column; gap:3px;">
-                        <div style="font-size:0.65rem; color:#64748B; font-weight:600; text-transform:uppercase;">Validación Enlace</div>
-                        <div style="font-size:1.05rem; font-weight:800; font-family:'JetBrains Mono',monospace; color:#10B981;">Mutua</div>
-                        <div style="font-size:0.65rem; color:#94A3B8;">Identidad Homologada</div>
+                        <div style="font-size:0.65rem; color:#64748B; font-weight:600; text-transform:uppercase;">Validación</div>
+                        <div style="font-size:1.05rem; font-weight:800; font-family:'JetBrains Mono',monospace; color:#10B981;">No realizada</div>
+                        <div style="font-size:0.65rem; color:#94A3B8;">Entorno de ejemplo</div>
                     </div>
                 </div>
 
                 <div style="background:#090E18; border:1px solid rgba(255,255,255,0.06); border-left:3px solid #E2B357; border-radius:6px; padding:12px 14px; margin-bottom:14px;">
                     <h4 style="margin:0 0 6px 0; font-size:0.80rem; text-transform:uppercase; letter-spacing:0.04em; color:#E2B357;">
-                        Dictamen Técnico Bancario &bull; Canal CCE
+                        Nota
                     </h4>
                     <p id="modalForenseDictamen" style="margin:0; font-size:0.79rem; line-height:1.55; color:#CBD5E1;">
-                        La pasarela interbancaria mantiene comunicación fluida y sincrónica con el Switch Central CCE. No se evidencian paquetes descartados ni anomalías en el encauzamiento de pagos inmediatos.
+                        Estos datos son ilustrativos. La aplicación no consulta pasarelas bancarias ni valida disponibilidad, cifrado, homologación o cumplimiento normativo.
                     </p>
                 </div>
 
-                <div style="background:#0B0F17; border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px 14px; display:flex; flex-direction:column; gap:6px;">
-                    <div style="display:flex; align-items:center; justify-content:space-between; font-size:0.72rem; font-weight:600; color:#94A3B8;">
-                        <span>Firma Digital de Certificación de Canal CCE (SHA-256):</span>
-                    </div>
-                    <code id="modalForenseHash" style="font-size:0.75rem; color:#38BDF8; word-break:break-all; user-select:all; background:rgba(14,20,36,0.9); padding:6px 10px; border-radius:4px; border:1px solid rgba(56,189,248,0.2); font-family:'JetBrains Mono',monospace;">--</code>
-                </div>
             </div>
 
             <div class="modal-footer" style="padding:12px 22px; background:#0B0F17; border-top:1px solid rgba(255,255,255,0.08); display:flex; justify-content:flex-end;">
@@ -1408,10 +1370,10 @@
 
     <!-- Scripts Esenciales Registrados -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.9/purify.min.js" integrity="sha512-9+ilAOeXY8qy2bw/h51MmliNNHvdyhTpLIlqDmVpD26z8VjVJsUJtk5rhbDIUvYiD+EpGoAu0xTa7MhZohFQjA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="js/svg-icons.js"></script>
     <script src="js/sound-fx.js"></script>
+    <script src="js/api-client.js"></script>
     <script src="js/auth-rbac.js"></script>
     <script src="js/command-palette.js"></script>
     <script>
@@ -1468,8 +1430,8 @@
                                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                                 <polyline points="9 12 11 14 15 10"></polyline>
                             </svg>
-                            <span style="font-weight: 700; color: #F8FAFC;">¡Cero Pasarelas en Contingencia!</span>
-                            <span style="font-size: 0.78rem;">El 100% de las pasarelas interbancarias se encuentran plenamente operativas en la red nacional CCE.</span>
+                            <span style="font-weight: 700; color: #F8FAFC;">No hay resultados para este filtro</span>
+                            <span style="font-size: 0.78rem;">El estado de las pasarelas en esta vista es ilustrativo.</span>
                         </div>
                     `;
                     document.getElementById('matrizPasarelas').appendChild(noResults);
@@ -1481,78 +1443,31 @@
             }
         }
 
-        // 2. Diagnóstico Rápido con Animación Háptica
-        function ejecutarDiagnosticoRapido() {
-            const btn = document.getElementById('btnDiagnosticoRapido');
-            const icon = btn?.querySelector('.icon-refresh-diag');
-
-            if (window.SoundFX && typeof window.SoundFX.playPop === 'function') {
-                window.SoundFX.playPop();
-            }
-
-            if (icon) {
-                icon.style.transition = 'transform 800ms ease';
-                icon.style.transform = 'rotate(360deg)';
-                setTimeout(() => {
-                    icon.style.transition = 'none';
-                    icon.style.transform = 'rotate(0deg)';
-                }, 850);
-            }
-
-            // Simular sondeo de micro-latencias
-            const latBcp = document.getElementById('latenciaBcpInfra');
-            if (latBcp) {
-                const randomLat = Math.floor(Math.random() * 5) + 16;
-                latBcp.textContent = `${randomLat} ms`;
-            }
-
-            const kpiLat = document.getElementById('kpiLatenciaCCE');
-            if (kpiLat) {
-                const randomCCELat = Math.floor(Math.random() * 3) + 11;
-                kpiLat.textContent = `${randomCCELat} ms`;
-            }
-
-            if (typeof window.confetti === 'function') {
-                try {
-                    window.confetti({
-                        particleCount: 25,
-                        spread: 45,
-                        origin: { y: 0.3 },
-                        colors: ['#38BDF8', '#10B981', '#E2B357']
-                    });
-                } catch(e) {}
-            }
-        }
-
-        // 3. Modal de Detalle Técnico Forense de Pasarela
+        // Modal de detalles de ejemplo de pasarela
         const DATOS_PASARELAS = {
             bcp: {
                 nombre: "BCP • Banco de Crédito del Perú",
-                canal: "Pasarela Yape • Transferencias Inmediatas (CCE)",
-                latencia: "18 ms",
-                dictamen: "Canal seguro homologado con validación mutua institucional. Protocolo ISO 20022 activo para mensajería pacs.008 en tiempo real. Enlace redundante listo para conmutación inmediata sin pérdida de mensajes.",
-                hash: "7a33d87afd2e5bf8d0f6478f9ca925a9289d11cb6a52c0e6da27664c5b9bf596"
+                canal: "Canal de ejemplo",
+                latencia: "Ejemplo",
+                dictamen: "Datos ilustrativos; no se consulta ni verifica la infraestructura de esta entidad."
             },
             bbva: {
                 nombre: "BBVA Perú • Banco Continental",
-                canal: "Pasarela Plin • Pagos Inmediatos (CCE)",
-                latencia: "21 ms",
-                dictamen: "Canal interbancario homologado CCE con disponibilidad del 99.99%. Soporte integral para billeteras digitales bajo la normativa Circular BCRP 0014-2023. Entrega garantizada con conciliación posterior.",
-                hash: "5054ba9b724f114c0296716a4be8556d11b2299d255148671400bf1b147fb120"
+                canal: "Canal de ejemplo",
+                latencia: "Ejemplo",
+                dictamen: "Datos ilustrativos; no se consulta ni verifica la infraestructura de esta entidad."
             },
             interbank: {
                 nombre: "Interbank • Banco Internacional del Perú",
-                canal: "Pasarela Plin • Canal Empresa (CCE)",
-                latencia: "24 ms",
-                dictamen: "Canal cifrado homologado CCE para interoperabilidad empresarial y corporativa. Alta concurrencia garantizada con balanceo dinámico y validación de firma institucional.",
-                hash: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                canal: "Canal de ejemplo",
+                latencia: "Ejemplo",
+                dictamen: "Datos ilustrativos; no se consulta ni verifica la infraestructura de esta entidad."
             },
             cajas: {
                 nombre: "Cajas Municipales • Caja Cusco & Caja de los Andes",
-                canal: "Microfinanzas e Inclusión Regional • Macro Sur",
-                latencia: "34 ms",
-                dictamen: "Canal cifrado macro-regional conectado al Switch Central CCE. Enlace directo BCRP para liquidación bruta de microfinanzas y respaldo satelital de contingencia.",
-                hash: "a8f3c7e9124a954bbce0014a098ef65719bc45129841cbde9017643b21814e91"
+                canal: "Canal de ejemplo",
+                latencia: "Ejemplo",
+                dictamen: "Datos ilustrativos; no se consulta ni verifica la infraestructura de esta entidad."
             }
         };
 
@@ -1569,8 +1484,6 @@
             document.getElementById('subtituloModalForense').textContent = data.canal;
             document.getElementById('modalForenseLatencia').textContent = data.latencia;
             document.getElementById('modalForenseDictamen').textContent = data.dictamen;
-            document.getElementById('modalForenseHash').textContent = data.hash;
-
             const ahora = new Date();
             const horaLima = ahora.toLocaleTimeString('es-PE', { timeZone: 'America/Lima', hour12: false });
             document.getElementById('modalForenseTimestamp').textContent = `${horaLima} PET`;

@@ -147,3 +147,7 @@ CREATE TRIGGER trg_prohibir_mutacion_historial
 BEFORE UPDATE OR DELETE ON historial_estados
 FOR EACH ROW EXECUTE FUNCTION fn_bloquear_modificacion_historial();
 
+-- 12. Flyway administra usuarios_app, audit_events y solicitudes_usuarios.
+-- Consultar las migraciones V1 a V4 del backend para sus tablas, índices
+-- y disparadores. El arranque de Spring Boot aplica estas migraciones
+-- una vez sobre el esquema de negocio que inicializa este archivo.

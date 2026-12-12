@@ -6,11 +6,13 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
-import pe.gob.bcrp.sigir.domain.entity.HistorialEstado;
+import pe.gob.bcrp.sigir.service.audit.AuditActor;
 import pe.gob.bcrp.sigir.service.IncidenteService;
 import pe.gob.bcrp.sigir.web.dto.CambioEstadoDTO;
+import pe.gob.bcrp.sigir.web.dto.HistorialEstadoResponseDTO;
 import pe.gob.bcrp.sigir.web.dto.IncidenteRegistroDTO;
 import pe.gob.bcrp.sigir.web.dto.IncidenteResponseDTO;
 
@@ -50,8 +52,8 @@ public class IncidenteController {
     public ResponseEntity<IncidenteResponseDTO> registrarManual(
             @Valid @RequestBody IncidenteRegistroDTO dto,
             @AuthenticationPrincipal UserDetails userDetails) {
-        String usuario = (userDetails != null) ? userDetails.getUsername() : "operador.ad";
-        IncidenteResponseDTO creado = incidenteService.registrarIncidenteManual(dto, usuario);
+        AuditActor actor = auditActor(userDetails);
+        IncidenteResponseDTO creado = incidenteService.registrarIncidenteManual(dto, actor);
         return ResponseEntity.status(HttpStatus.CREATED).body(creado);
     }
 
@@ -61,14 +63,32 @@ public class IncidenteController {
             @PathVariable Long id,
             @Valid @RequestBody CambioEstadoDTO dto,
             @AuthenticationPrincipal UserDetails userDetails) {
-        String usuario = (userDetails != null) ? userDetails.getUsername() : "operador.ad";
-        IncidenteResponseDTO actualizado = incidenteService.cambiarEstado(id, dto, usuario);
+        AuditActor actor = auditActor(userDetails);
+        boolean puedeCerrar = userDetails.getAuthorities().stream()
+                .noneMatch(authority -> "ROLE_OPERADOR".equals(authority.getAuthority()));
+        IncidenteResponseDTO actualizado = incidenteService.cambiarEstado(id, dto, actor, puedeCerrar);
         return ResponseEntity.ok(actualizado);
     }
 
     @GetMapping("/{id}/trazabilidad")
     @Operation(summary = "Obtener la bitácora inmutable de historial de estados del incidente")
-    public ResponseEntity<List<HistorialEstado>> obtenerTrazabilidad(@PathVariable Long id) {
-        return ResponseEntity.ok(incidenteService.obtenerTrazabilidad(id));
+    public ResponseEntity<List<HistorialEstadoResponseDTO>> obtenerTrazabilidad(@PathVariable Long id) {
+        List<HistorialEstadoResponseDTO> historial = incidenteService.obtenerTrazabilidad(id).stream()
+                .map(HistorialEstadoResponseDTO::desde)
+                .toList();
+        return ResponseEntity.ok(historial);
+    }
+
+    private AuditActor auditActor(UserDetails userDetails) {
+        if (userDetails == null) {
+            throw new AccessDeniedException("Authenticated user required.");
+        }
+        String role = userDetails.getAuthorities().stream()
+                .map(authority -> authority.getAuthority())
+                .filter(authority -> authority.startsWith("ROLE_"))
+                .map(authority -> authority.substring("ROLE_".length()))
+                .findFirst()
+                .orElse(null);
+        return new AuditActor(userDetails.getUsername(), role);
     }
 }

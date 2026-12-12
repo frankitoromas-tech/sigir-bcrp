@@ -7,6 +7,7 @@
 | Informe académico | [PDF](SIGIR_BCRP_Informe_Final_Semana_18.pdf) · [Word](SIGIR_BCRP_Informe_Final_Semana_18.docx) |
 | Sustentación | [PowerPoint](SIGIR_BCRP_Presentacion_Final_Semana_18.pptx) · [Guion](SIGIR_BCRP_Guion_Sustentacion_Semana_18.md) |
 | Verificación | [Matriz de evidencias de la Semana 18](EVIDENCIAS_PROYECTO_FINAL.md) |
+| Capturas del software | [Consola de incidentes](anexos/capturas/SIGIR_BCRP_Consola_Incidentes.png) · [Bitácora de auditoría](anexos/capturas/SIGIR_BCRP_Bitacora_Auditoria.png) |
 | Documentación de código | [Javadoc HTML](anexos/SIGIR_BCRP_Javadoc_Semana_18.zip). Extraer y abrir `apidocs/index.html`. |
 
 El informe incluye el caso de estudio, la arquitectura, los resultados de pruebas y los planes operativos. La matriz vincula los criterios de la rúbrica con la evidencia disponible y su versión de código.

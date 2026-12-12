@@ -65,7 +65,7 @@ La cifra de la izquierda corresponde al resultado de JUnit y Surefire sobre la v
 
 **Joel Leonardo Olaya Vivas / 06:42 a 08:02**
 
-En la consola de ensayo vemos el registro de incidentes. Abrimos un ticket de ejemplo, identificamos su código y comprobamos el estado actual. Tras un cambio autorizado, volvemos al mismo ticket y consultamos su historial. Esta es la evidencia que conecta la atención con su registro. La pantalla de reportes permite revisar la salida de prueba. En el documento de entrega está la secuencia con sus evidencias para presentar el mismo caso si el navegador no responde.
+En la consola de ensayo abrimos un incidente y comprobamos su código y su estado. Después de un cambio autorizado, buscamos el mismo ticket en el historial. Así se puede seguir lo que ocurrió durante la atención. En reportes revisamos la salida de prueba. Si el navegador deja de responder, podemos mostrar el registro desde la lámina y abrir las capturas del Anexo 6 para continuar la explicación.
 
 ### 9. Alcance y evidencia de la entrega
 
@@ -81,9 +81,9 @@ El aporte de SIGIR es poder seguir un incidente de principio a fin, con un ident
 
 ## Demostración de respaldo
 
-1. Conserva la lámina 8 a la vista. Describe cómo se abre un ticket de ensayo y cómo su código permite seguirlo cuando cambia el estado.
-2. Abre los anexos del informe y señala la evidencia disponible del registro, el historial o la salida de reporte. Identifica la fecha, la versión y el escenario correspondientes.
-3. Si la proyección solo muestra el PowerPoint, recorre los tres pasos del diagrama e indica qué evidencia se consultaría. Continúa con la lámina 9 al minuto 08:02.
+1. Conserva la lámina 8 a la vista. Usa la captura para ubicar el registro y explica cómo el código permite seguir un ticket de ensayo.
+2. Abre la página 16 del informe para ampliar las dos capturas del Anexo 6. Indica que corresponden a una ejecución local con datos de prueba.
+3. Si solo puedes proyectar el PowerPoint, sigue los tres pasos que acompañan la captura. Continúa con la lámina 9 al minuto 08:02.
 
 ## Preguntas del jurado
 

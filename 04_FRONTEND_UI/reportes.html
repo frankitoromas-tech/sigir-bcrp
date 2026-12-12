@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Cabeceras Meta de Seguridad HTTP / Navegador (AppSec BCRP Standard) -->
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
-    <meta http-equiv="X-Frame-Options" content="DENY">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>SIGIR - BCRP | Módulo de Reportes Normativos y SFT (APF2)</title>
     <!-- Fuentes Google: Plus Jakarta Sans, Inter y JetBrains Mono -->
@@ -1046,6 +1045,7 @@
                 <svg class="icon-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
                 <span>Consola NOC</span>
             </a>
+            <a href="usuarios.html" class="nav-tab admin-users-nav" hidden>Usuarios</a>
             <a href="infraestructura.html" class="nav-tab">
                 <svg class="icon-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
                 <span>Infraestructura</span>
@@ -1094,8 +1094,8 @@
             <!-- Dropdown de Sesión de Usuario Unificado -->
             <div class="header-user-dropdown" id="headerUserDropdown">
                 <button class="header-user-trigger" id="btnUserMenuTrigger" type="button" aria-haspopup="true" aria-expanded="false" title="Cuenta de usuario y sesión">
-                    <div class="user-avatar-circle" id="headerUserAvatar">FV</div>
-                    <span class="user-name-compact" id="headerUserName">Frank Vargas</span>
+                    <div class="user-avatar-circle" id="headerUserAvatar">US</div>
+                    <span class="user-name-compact" id="headerUserName">Usuario</span>
                     <svg class="chevron-down-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="6 9 12 15 18 9"></polyline>
                     </svg>
@@ -1105,9 +1105,9 @@
                     <div class="user-popover-header">
                         <div class="user-popover-avatar" id="popoverUserAvatar">FV</div>
                         <div class="user-popover-info">
-                            <div class="user-popover-name" id="popoverUserName">Frank Vargas Huamán</div>
-                            <div class="user-popover-role" id="popoverUserRole">Arquitecto de Software &amp; NOC Lead</div>
-                            <div class="user-popover-email" id="popoverUserEmail">frank.vargas@bcrp.gob.pe</div>
+                            <div class="user-popover-name" id="popoverUserName">Cuenta autenticada</div>
+                            <div class="user-popover-role" id="popoverUserRole">Sesión activa</div>
+                            <div class="user-popover-email" id="popoverUserEmail"></div>
                         </div>
                     </div>
 
@@ -1120,26 +1120,19 @@
                                 <span class="status-dot online" id="backendStatusDot"></span>
                                 Estado de Conexión:
                             </span>
-                            <span class="status-indicator-value" id="backendStatusText">Operativo (En Línea)</span>
+                            <span class="status-indicator-value" id="backendStatusText">Comprobando…</span>
                         </div>
                         <div class="status-indicator-row sub">
-                            <span class="status-sub-label">Sede / Red:</span>
-                            <span class="status-sub-val" id="popoverDomainText">Red Central BCRP</span>
+                            <span class="status-sub-label">Origen de sesión:</span>
+                            <span class="status-sub-val" id="popoverDomainText">Mismo origen</span>
                         </div>
                     </div>
 
                     <div class="user-popover-divider"></div>
 
                     <div class="user-popover-actions">
-                        <button type="button" class="user-menu-item" id="btnMenuCambiarRol" onclick="AuthRBAC.abrirModalRoles(); AuthRBAC.cerrarMenuUsuario();">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                                <circle cx="8.5" cy="7" r="4"></circle>
-                                <polyline points="17 11 19 13 23 9"></polyline>
-                            </svg>
-                            <span>Cambiar Perfil Institucional</span>
-                        </button>
-                        <button type="button" class="user-menu-item logout" id="btnMenuCerrarSesion" onclick="AuthRBAC.cerrarSesion()">
+                        <a class="user-menu-item" id="btnMenuUsuarios" href="usuarios.html" role="menuitem" hidden>Usuarios</a>
+                        <button type="button" class="user-menu-item logout" id="btnMenuCerrarSesion" role="menuitem" onclick="AuthRBAC.logout()">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
                                 <polyline points="16 17 21 12 16 7"></polyline>
@@ -1158,9 +1151,9 @@
         
         <!-- ====================================================================
              0. MEMBRETE OFICIAL, METADATOS Y SCORECARD EJECUTIVO BCRP (PRINT-ONLY)
-             Diseñado conforme a la Circular BCRP N° 0014-2023 y Formato de Imprenta
+             Informe académico generado desde la consola
              ==================================================================== -->
-        <section class="bcrp-print-document print-only" id="bcrpPrintDocument" aria-label="Membrete Oficial e Informe Ejecutivo BCRP">
+        <section class="bcrp-print-document print-only" id="bcrpPrintDocument" aria-label="Informe académico de SIGIR-BCRP">
             
             <!-- Membrete Institucional BCRP con Escudo Nacional Oficial y Tipografía Escalar -->
             <div class="print-official-letterhead">
@@ -1228,7 +1221,7 @@
                     <h3 class="bcrp-subdept-title">SUBGERENCIA DE VIGILANCIA DE SISTEMAS DE PAGO &bull; SUPERVISIÓN DEL SWITCH CCE</h3>
                     <div class="letterhead-report-title">INFORME TÉCNICO EJECUTIVO DE DISPONIBILIDAD OPERATIVA Y CUMPLIMIENTO NORMATIVO</div>
                     <div class="letterhead-badge-row">
-                        <span class="letterhead-circular-tag">Circular BCRP N° 0014-2023</span>
+                        <span class="letterhead-circular-tag">Prototipo académico</span>
                         <span class="letterhead-doc-id">Dictamen: <strong>BCRP-CCE-INF-2026-9976-VAL</strong></span>
                         <span class="letterhead-sec-badge">CONFIDENCIAL / REGULATORIO</span>
                     </div>
@@ -1280,7 +1273,7 @@
             <div class="print-scorecard-section">
                 <div class="print-section-header">
                     <h4>CUADRO DE INDICADORES OFICIALES Y CUMPLIMIENTO REGULATORIO (SCORECARD)</h4>
-                    <span class="scorecard-norm-ref">Estándar SLA Circular N° 0014-2023</span>
+                    <span class="scorecard-norm-ref">Umbral interno del escenario</span>
                 </div>
                 <div class="print-scorecard-grid">
                     <div class="scorecard-box highlight">
@@ -1330,7 +1323,7 @@
             <div class="print-events-section" style="margin-top:14px; border:1px solid #CBD5E1; border-radius:6px; padding:10px; background:#FAFAFA;">
                 <div class="print-section-header" style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #CBD5E1; padding-bottom:4px; margin-bottom:8px;">
                     <h4 style="margin:0; font-size:8pt; font-weight:700; color:#0F172A;">REGISTRO OFICIAL DE EVENTOS REGULATORIOS E INCIDENTES DEL PERÍODO</h4>
-                    <span class="scorecard-norm-ref" style="font-size:7pt; color:#64748B;">Circular BCRP N° 0014-2023 &bull; Transacciones Switch CCE</span>
+                    <span class="scorecard-norm-ref" style="font-size:7pt; color:#64748B;">Eventos ilustrativos del escenario</span>
                 </div>
                 <table class="print-table" style="width:100%; border-collapse:collapse; font-size:7pt;">
                     <thead>
@@ -1394,13 +1387,13 @@
         <!-- Encabezado de Contexto Ejecutivo -->
         <div class="sandwich-context-headline">
             <div class="headline-left">
-                <h2>Tablero de Inteligencia Regulatoria &amp; Reportes SFT</h2>
-                <span class="normative-badge">Circular BCRP N° 0014-2023 &bull; Switch CCE</span>
+                <h2>Indicadores y reportes SFT</h2>
+                <span class="normative-badge">Entorno de demostración</span>
             </div>
             <div class="headline-right">
                 <span class="live-status-pill">
                     <span class="live-dot pulse"></span>
-                    <span>Supervisión en Tiempo Real</span>
+                    <span>Datos de ensayo</span>
                 </span>
             </div>
         </div>
@@ -1605,16 +1598,16 @@
                     <div class="pane-card-header">
                         <div>
                             <h3>Curva de Cumplimiento SLA &amp; Disponibilidad Operativa</h3>
-                            <p class="pane-desc">Supervisión continua frente a la meta reglamentaria de la Circular BCRP N° 0014-2023 (≥ 99.90% SLA)</p>
+                            <p class="pane-desc">Disponibilidad estimada frente al objetivo interno de 99,90 %</p>
                         </div>
                         <div class="chart-legend-row">
                             <span class="legend-chip">
                                 <span class="legend-color-dot" style="background:#10B981;"></span>
-                                <span>Disponibilidad Real</span>
+                                <span>Disponibilidad estimada</span>
                             </span>
                             <span class="legend-chip">
                                 <span class="legend-color-dot" style="background:#EF4444; border-radius:1px;"></span>
-                                <span>Umbral Regulatorio BCRP: 99.90% SLA</span>
+                                <span>Objetivo interno de 99,90 %</span>
                             </span>
                         </div>
                     </div>
@@ -1738,7 +1731,7 @@
 
                     <div class="sft-body-content">
                         <div class="sft-code-box">
-                            <pre id="sftPreview">Esperando generación del archivo reglamentario...</pre>
+                            <pre id="sftPreview">Genera un reporte para ver su contenido.</pre>
                         </div>
                         <div class="hash-box">
                             <span class="hash-label">SELLO DIGITAL SHA-256 (INTEGRIDAD REGULATORIA):</span>
@@ -1780,113 +1773,14 @@
             </section>
         </div>
 
-        <!-- ====================================================================
-             CUADRO DE CIERRE CRIPTOGRÁFICO Y FIRMAS INSTITUCIONALES (PRINT-ONLY)
-             Certificación de No Repudio SHA-256 (NIST FIPS 180-4)
-             ==================================================================== -->
-        <section class="bcrp-print-certification print-only" id="bcrpPrintCertification" aria-label="Certificación y Firmas Institucionales BCRP">
+        <section class="bcrp-print-certification print-only" id="bcrpPrintCertification" aria-label="Resumen del informe">
             <div class="print-cert-card">
-                <div class="print-cert-header">
-                    <div class="cert-header-left">
-                        <svg class="cert-lock-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1E3A8A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                        </svg>
-                        <h5>CERTIFICACIÓN DE INTEGRIDAD Y NO REPUDIO CRIPTOGRÁFICO</h5>
-                    </div>
-                    <span class="cert-standard-pill">NIST FIPS 180-4 &bull; SHA-256</span>
-                </div>
-                <div class="cert-body">
-                    <p class="cert-statement">
-                        Se certifica bajo fe pública técnica e informática que las métricas de disponibilidad operativa, tiempos promedio de solución y detección de incidentes y telemetría de las cinco entidades participantes (BCP, Interbank/BBVA, Caja Cusco, Caja de los Andes y Switch Central CCE) consignadas en este informe han sido consolidadas y selladas algorítmicamente mediante función resumen criptográfica SHA-256 inmutable, garantizando no repudio e integridad documental ante la Gerencia de Operaciones Monetarias y Estabilidad Financiera del Banco Central de Reserva del Perú conforme a la Circular BCRP N° 0014-2023.
-                    </p>
-                    <div class="cert-hash-box">
-                        <div class="hash-label-row">
-                            <span class="hash-tag-label">HASH SHA-256 DE CERTIFICACIÓN INMUTABLE:</span>
-                            <span class="hash-status-tag">DIGITALMENTE SELLADO Y VERIFICADO</span>
-                        </div>
-                        <div class="hash-string-display" id="printCertHash">
-                            e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-                        </div>
-                        <div class="cert-proof-meta">
-                            <span>Sello de Tiempo: <strong id="printCertTimestamp">31/10/2026 21:15:00 PET</strong></span>
-                            <span>ID de Auditoría: <strong>SFT-BCRP-20261031-SEC-01</strong></span>
-                            <span>Canal LBTR: <strong>Cámara de Compensación Electrónica (CCE)</strong></span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Bloque de Firmas Institucionales (3 Columnas Formales) -->
-                <div class="print-signatures-block">
-                    <!-- Firma 1: Frank Vargas -->
-                    <div class="signature-col">
-                        <div class="signature-line-box">
-                            <div class="digital-seal-preview">
-                                <span class="seal-auth-tag">FIRMA DIGITAL VERIFICADA</span>
-                                <span class="seal-hash-crumb">ID: 2026-FVH-CCE &bull; SHA-256</span>
-                            </div>
-                            <div class="signature-draw-line"></div>
-                            <span class="signature-name">Frank Emiliano Vargas Huamán</span>
-                            <span class="signature-title">Arquitecto de Software &amp; NOC Lead</span>
-                            <span class="signature-sub">Especialista en IAs Agénticas &bull; UTP</span>
-                        </div>
-                    </div>
-
-                    <!-- Firma 2: Prof. Zamata -->
-                    <div class="signature-col">
-                        <div class="signature-line-box">
-                            <div class="digital-seal-preview utp">
-                                <span class="seal-auth-tag">JURADO REVISOR ACADÉMICO</span>
-                                <span class="seal-hash-crumb">SECCIÓN 57524 &bull; UTP</span>
-                            </div>
-                            <div class="signature-draw-line"></div>
-                            <span class="signature-name">Prof. Juan Antonio Zamata Mendoza</span>
-                            <span class="signature-title">Docente Jurado Revisor</span>
-                            <span class="signature-sub">Curso Integrador I &bull; Fac. Ingeniería UTP</span>
-                        </div>
-                    </div>
-
-                    <!-- Firma 3: BCRP Vigilancia -->
-                    <div class="signature-col">
-                        <div class="signature-line-box">
-                            <div class="digital-seal-preview bcrp">
-                                <span class="seal-auth-tag">VISADO REGULATORIO OFICIAL</span>
-                                <span class="seal-hash-crumb">BCRP &bull; LBTR &bull; CIRC-0014</span>
-                            </div>
-                            <div class="signature-draw-line"></div>
-                            <span class="signature-name">Dirección de Vigilancia de Sistemas de Pago</span>
-                            <span class="signature-title">Supervisión Switch CCE &amp; LBTR</span>
-                            <span class="signature-sub">Banco Central de Reserva del Perú (BCRP)</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Pie de Imprenta Legal Institucional -->
-                <div class="print-official-footer-note">
-                    <span>Informe Oficial emitido en cumplimiento estricto de la Circular BCRP N° 0014-2023. Prohibida su modificación o adulteración digital. Sistema SIGIR v2.4.</span>
-                    <span>Página 1 de 1 &bull; Copia Oficial de Registro Técnico</span>
-                </div>
+                <h5>Resumen de integridad de los datos del informe</h5>
+                <p>El resumen SHA-256 se calcula sobre los datos empleados para esta vista de ensayo.</p>
+                <div class="hash-string-display" id="printCertHash">Pendiente de cálculo</div>
+                <p>Generado <strong id="printCertTimestamp"></strong></p>
             </div>
         </section>
-
-        <!-- ====================================================================
-             5. BREAD BOTTOM: Pie Regulatorio de Certificación Formal Anclado
-             ==================================================================== -->
-        <footer class="sandwich-footer-dock" aria-label="Pie Regulatorio de Certificación">
-            <div class="dock-left">
-                <span class="dock-dot"></span>
-                <span>Sellado Criptográfico SHA-256 Activo &bull; Supervisión Operativa Switch CCE - BCRP</span>
-            </div>
-            <div class="dock-center">
-                <span>Circular BCRP N° 0014-2023 &bull; Liquidación Bruta en Tiempo Real (LBTR)</span>
-            </div>
-            <div class="dock-right">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#E2B357" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>
-                </svg>
-                <span>Certificado por <strong>Frank Vargas Huamán</strong> (<span class="dock-author-handle">@frankitoromas-tech</span>)</span>
-            </div>
-        </footer>
 
     </main>
 
@@ -1896,6 +1790,7 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="js/svg-icons.js"></script>
     <script src="js/sound-fx.js"></script>
+    <script src="js/api-client.js"></script>
     <script src="js/auth-rbac.js"></script>
     <script src="js/command-palette.js"></script>
     <script src="js/reportes.js"></script>

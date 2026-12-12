@@ -5,9 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Cabeceras Meta de Seguridad HTTP / Navegador (AppSec BCRP Standard) -->
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
-    <meta http-equiv="X-Frame-Options" content="DENY">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <title>Bitácora de Auditoría Normativa &amp; Forense | SIGIR - BCRP</title>
+    <title>Bitácora de auditoría | SIGIR - BCRP</title>
     <!-- Fuentes Google: Plus Jakarta Sans, Inter y JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,11 +16,10 @@
 
     <style>
         /* ==========================================================================
-           ARQUITECTURA SANDWICH DE ALTA DENSIDAD - BITÁCORA FORENSE Y LIBRO MAYOR BCRP
-           Estándar: Libro Mayor Distribuido, Cero Código Perezozo, Validez Probatoria
+           Layout para la consulta de eventos de auditoría
            ========================================================================== */
 
-        /* 1. PAN SUPERIOR: Barra Unificada de Contexto, Filtros y Acciones Forenses */
+        /* Controles de filtro y exportación */
         .audit-sandwich-top {
             background: rgba(15, 23, 42, 0.82);
             backdrop-filter: blur(16px);
@@ -62,21 +60,6 @@
             letter-spacing: -0.01em;
         }
 
-        .audit-norm-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            background: rgba(16, 185, 129, 0.12);
-            border: 1px solid rgba(16, 185, 129, 0.35);
-            color: #10B981;
-            padding: 2px 9px;
-            border-radius: 9999px;
-            font-size: 0.67rem;
-            font-weight: 700;
-            letter-spacing: 0.03em;
-            text-transform: uppercase;
-        }
-
         .audit-subtitle {
             margin: 0;
             font-size: 0.75rem;
@@ -90,36 +73,9 @@
             flex-wrap: wrap;
         }
 
-        .btn-verificar-cadena {
-            background: rgba(16, 185, 129, 0.12);
-            border: 1px solid rgba(16, 185, 129, 0.35);
-            color: #10B981;
-            font-weight: 600;
-            transition: all 140ms ease-out;
-        }
 
-        .btn-verificar-cadena:hover {
-            background: rgba(16, 185, 129, 0.22);
-            border-color: #10B981;
-            color: #34D399;
-            transform: translateY(-1px);
-        }
 
-        .btn-dictamen-sha {
-            background: rgba(226, 179, 87, 0.14);
-            border: 1px solid rgba(226, 179, 87, 0.38);
-            color: #E2B357;
-            font-weight: 700;
-            transition: all 140ms ease-out;
-        }
 
-        .btn-dictamen-sha:hover {
-            background: rgba(226, 179, 87, 0.24);
-            border-color: #E2B357;
-            color: #FBBF24;
-            transform: translateY(-1px);
-            box-shadow: 0 0 12px rgba(226, 179, 87, 0.2);
-        }
 
         .audit-sandwich-divider {
             height: 1px;
@@ -127,7 +83,7 @@
             margin: 12px 0;
         }
 
-        /* Barra de Búsqueda Forense Unificada con Filtros */
+        /* Controles de búsqueda y filtros */
         .audit-filter-ribbon {
             display: flex;
             align-items: center;
@@ -150,18 +106,9 @@
             flex: 1;
         }
 
-        .audit-search-box svg {
-            position: absolute;
-            left: 10px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #64748B;
-            pointer-events: none;
-        }
-
         .audit-search-input {
             width: 100%;
-            padding: 7px 12px 7px 34px;
+            padding: 7px 12px;
             background: rgba(11, 15, 23, 0.7);
             border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 8px;
@@ -196,7 +143,7 @@
             box-shadow: 0 0 0 2px rgba(226, 179, 87, 0.2);
         }
 
-        /* 2. RELLENO DEL SANDWICH: TABLA DE LIBRO MAYOR DISTRIBUIDO */
+        /* Tabla de resultados */
         .audit-table-card {
             background: rgba(15, 23, 42, 0.82);
             backdrop-filter: blur(16px);
@@ -256,7 +203,7 @@
             font-family: 'JetBrains Mono', monospace;
         }
 
-        /* ESTILO LIBRO MAYOR DISTRIBUIDO (DISTRIBUTED LEDGER) */
+        /* Estilo de tabla de auditoría */
         .ledger-table {
             width: 100%;
             border-collapse: separate;
@@ -285,28 +232,6 @@
         .ledger-table thead th:last-child {
             border-top-right-radius: 8px;
             border-bottom-right-radius: 8px;
-        }
-
-        .ledger-row {
-            transition: all 160ms ease;
-            cursor: pointer;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-        }
-
-        .ledger-row:hover {
-            background: rgba(226, 179, 87, 0.06) !important;
-            transform: translateX(2px);
-        }
-
-        .ledger-row:hover td:first-child {
-            border-left: 3px solid #E2B357;
-        }
-
-        .ledger-row td {
-            padding: 11px 14px;
-            vertical-align: middle;
-            color: #E2E8F0;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
         }
 
         .col-ts-pet {
@@ -403,47 +328,19 @@
             flex-shrink: 0;
         }
 
-        /* Hash Criptográfico SHA-256 */
-        .ledger-hash-cell {
-            display: flex;
-            align-items: center;
-            gap: 6px;
+        .ledger-table tbody td {
+            padding: 11px 14px;
+            vertical-align: middle;
+            color: #E2E8F0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            overflow-wrap: anywhere;
         }
 
-        .ledger-hash-mono {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.72rem;
-            color: #38BDF8;
-            background: rgba(14, 20, 36, 0.85);
-            border: 1px solid rgba(56, 189, 248, 0.2);
-            padding: 3px 8px;
-            border-radius: 5px;
-            white-space: nowrap;
-            letter-spacing: -0.02em;
+        .ledger-table tbody tr:hover {
+            background: rgba(226, 179, 87, 0.06);
         }
 
-        /* Estado de Verificación: Íntegro & Inalterable */
-        .ledger-status-seal {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: rgba(16, 185, 129, 0.12);
-            border: 1px solid rgba(16, 185, 129, 0.35);
-            color: #10B981;
-            font-size: 0.69rem;
-            font-weight: 800;
-            padding: 3px 9px;
-            border-radius: 9999px;
-            letter-spacing: 0.02em;
-            white-space: nowrap;
-        }
-
-        .ledger-status-seal svg {
-            color: #10B981;
-            flex-shrink: 0;
-        }
-
-        /* 3. PAN INFERIOR: Sello Forense Institucional */
+        /* Paginación de eventos */
         .audit-footer-dock {
             background: rgba(11, 15, 23, 0.85);
             border: 1px solid rgba(255, 255, 255, 0.07);
@@ -459,67 +356,42 @@
             box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.3);
         }
 
-        .audit-footer-dock .dock-seal-active {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            color: #10B981;
-            font-weight: 700;
-        }
-
-        /* Modal: Dictamen Criptográfico BCRP */
-        .audit-crypto-modal {
-            max-width: 720px;
-            background: #0D1527;
-            border: 1px solid rgba(226, 179, 87, 0.38);
-            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.75);
-        }
-
-        .crypto-chain-box {
-            background: #0B0F17;
-            border: 1px solid rgba(255, 255, 255, 0.07);
-            border-radius: 8px;
-            padding: 10px 14px;
+        .audit-pagination-controls {
             display: flex;
-            flex-direction: column;
-            gap: 6px;
-            margin-bottom: 12px;
+            gap: 8px;
         }
 
-        .crypto-chain-row {
+        .audit-date-filter {
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            font-size: 0.72rem;
+            gap: 6px;
+            color: #CBD5E1;
+            font-size: 0.75rem;
         }
 
-        .crypto-chain-lbl {
-            color: #94A3B8;
-            font-weight: 600;
-            white-space: nowrap;
+        .audit-state {
+            text-align: center;
+            padding: 30px 16px !important;
+            color: #CBD5E1 !important;
         }
 
-        .crypto-chain-hash {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.73rem;
-            color: #38BDF8;
-            background: rgba(14, 20, 36, 0.9);
-            border: 1px solid rgba(56, 189, 248, 0.2);
-            padding: 3px 8px;
-            border-radius: 4px;
-            word-break: break-all;
-            user-select: all;
+        .audit-state-error {
+            color: #FCA5A5 !important;
         }
 
-        .crypto-chain-hash.prev {
-            color: #94A3B8;
-            border-color: rgba(255, 255, 255, 0.1);
-        }
+        @media (max-width: 760px) {
+            .audit-filters-inline,
+            .audit-date-filter {
+                width: 100%;
+            }
 
-        .crypto-chain-hash.sign {
-            color: #E2B357;
-            border-color: rgba(226, 179, 87, 0.3);
+            .audit-search-box {
+                min-width: 100%;
+            }
+
+            .audit-select-chip {
+                max-width: 100%;
+            }
         }
     </style>
 </head>
@@ -543,11 +415,11 @@
                         <rect x="9" y="26.5" width="18" height="1.5" rx="0.5" fill="#E2B357"/>
                     </svg>
                 </span>
-                <span class="badge-text">BCRP REGULATORIO</span>
+                <span class="badge-text">DEMOSTRACIÓN</span>
             </div>
             <div class="brand-title">
-                <h1>SIGIR - BCRP</h1>
-                <p>Supervisión Switch CCE &bull; ISO 20022</p>
+                <h1>SIGIR</h1>
+                <p>Gestión de incidentes</p>
             </div>
         </div>
 
@@ -557,6 +429,7 @@
                 <svg class="icon-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
                 <span>Consola NOC</span>
             </a>
+            <a href="usuarios.html" class="nav-tab admin-users-nav" hidden>Usuarios</a>
             <a href="infraestructura.html" class="nav-tab">
                 <svg class="icon-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
                 <span>Infraestructura</span>
@@ -605,8 +478,8 @@
             <!-- Dropdown de Sesión de Usuario Unificado -->
             <div class="header-user-dropdown" id="headerUserDropdown">
                 <button class="header-user-trigger" id="btnUserMenuTrigger" type="button" aria-haspopup="true" aria-expanded="false" title="Cuenta de usuario y sesión">
-                    <div class="user-avatar-circle" id="headerUserAvatar">FV</div>
-                    <span class="user-name-compact" id="headerUserName">Frank Vargas</span>
+                    <div class="user-avatar-circle" id="headerUserAvatar">US</div>
+                    <span class="user-name-compact" id="headerUserName">Usuario</span>
                     <svg class="chevron-down-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="6 9 12 15 18 9"></polyline>
                     </svg>
@@ -616,9 +489,9 @@
                     <div class="user-popover-header">
                         <div class="user-popover-avatar" id="popoverUserAvatar">FV</div>
                         <div class="user-popover-info">
-                            <div class="user-popover-name" id="popoverUserName">Frank Vargas Huamán</div>
-                            <div class="user-popover-role" id="popoverUserRole">Arquitecto de Software &amp; NOC Lead</div>
-                            <div class="user-popover-email" id="popoverUserEmail">frank.vargas@bcrp.gob.pe</div>
+                            <div class="user-popover-name" id="popoverUserName">Cuenta autenticada</div>
+                            <div class="user-popover-role" id="popoverUserRole">Sesión activa</div>
+                            <div class="user-popover-email" id="popoverUserEmail"></div>
                         </div>
                     </div>
 
@@ -631,26 +504,19 @@
                                 <span class="status-dot online" id="backendStatusDot"></span>
                                 Estado de Conexión:
                             </span>
-                            <span class="status-indicator-value" id="backendStatusText">Operativo (En Línea)</span>
+                            <span class="status-indicator-value" id="backendStatusText">Comprobando…</span>
                         </div>
                         <div class="status-indicator-row sub">
-                            <span class="status-sub-label">Sede / Red:</span>
-                            <span class="status-sub-val" id="popoverDomainText">Red Central BCRP</span>
+                            <span class="status-sub-label">Origen de sesión:</span>
+                            <span class="status-sub-val" id="popoverDomainText">Mismo origen</span>
                         </div>
                     </div>
 
                     <div class="user-popover-divider"></div>
 
                     <div class="user-popover-actions">
-                        <button type="button" class="user-menu-item" id="btnMenuCambiarRol" onclick="AuthRBAC.abrirModalRoles(); AuthRBAC.cerrarMenuUsuario();">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                                <circle cx="8.5" cy="7" r="4"></circle>
-                                <polyline points="17 11 19 13 23 9"></polyline>
-                            </svg>
-                            <span>Cambiar Perfil Institucional</span>
-                        </button>
-                        <button type="button" class="user-menu-item logout" id="btnMenuCerrarSesion" onclick="AuthRBAC.cerrarSesion()">
+                        <a class="user-menu-item" id="btnMenuUsuarios" href="usuarios.html" role="menuitem" hidden>Usuarios</a>
+                        <button type="button" class="user-menu-item logout" id="btnMenuCerrarSesion" role="menuitem" onclick="AuthRBAC.logout()">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
                                 <polyline points="16 17 21 12 16 7"></polyline>
@@ -666,900 +532,121 @@
 
     <!-- Contenedor Principal de Auditoría - ARQUITECTURA SANDWICH -->
     <main class="main-layout auditoria-layout">
-
-        <!-- ====================================================================
-             1. PAN SUPERIOR: Barra Unificada de Contexto, Filtros y Acciones Forenses
-             ==================================================================== -->
-        <section class="audit-sandwich-top" aria-label="Control y Filtros de Auditoría Forense">
-            <!-- Fila Superior: Título Oficial BCRP, Badge Normativo y Acciones Forenses -->
+        <section class="audit-sandwich-top" aria-label="Filtros de auditoría">
             <div class="audit-top-header">
                 <div class="audit-title-block">
                     <div class="audit-title-row">
-                        <h2>Bitácora Oficial de Auditoría &amp; Trazabilidad BCRP</h2>
-                        <span class="audit-norm-badge">Circular BCRP N° 0014-2023 &bull; Art. 12</span>
-                        <span class="badge-tag-clean" style="font-size:0.67rem; background:rgba(226,179,87,0.12); color:#E2B357; border:1px solid rgba(226,179,87,0.3); padding:2px 8px; border-radius:6px; font-weight:700;">
-                            LIBRO MAYOR DISTRIBUIDO
-                        </span>
+                        <h2>Bitácora de auditoría</h2>
                     </div>
-                    <p class="audit-subtitle">
-                        Registro inalterable con encadenamiento criptográfico SHA-256 para plena validez jurídica y probatoria ante el Banco Central de Reserva del Perú.
-                    </p>
+                    <p class="audit-subtitle">Consulta los eventos registrados por el sistema.</p>
                 </div>
-
                 <div class="audit-actions-strip">
-                    <button class="btn btn-verificar-cadena btn-sm" id="btnVerificarIntegridad" type="button" onclick="verificarIntegridadCadena()" title="Verificar la validez matemática de los sellos digitales registrados">
-                        <svg class="icon-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                        </svg>
-                        <span>Verificar Integridad Criptográfica</span>
-                    </button>
-                    <button class="btn btn-dictamen-sha btn-sm" id="btnDescargarDictamenRegulatorio" type="button" onclick="descargarDictamenRegulatorioSha256()" title="Descargar dictamen regulatorio formal con sello SHA-256">
-                        <svg class="icon-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                            <polyline points="9 12 11 14 15 10"></polyline>
-                        </svg>
-                        <span>Descargar Dictamen Regulatorio SHA-256</span>
-                    </button>
-                    <button class="btn btn-secondary btn-sm" id="btnExportarBitacoraCsv" type="button" onclick="exportarBitacoraCsv()" title="Exportar bitácora oficial a formato CSV">
-                        <svg class="icon-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <button class="btn btn-secondary btn-sm" id="btnExportarBitacoraCsv" type="button" title="Exportar únicamente los eventos de esta página a CSV">
+                        <svg class="icon-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                             <polyline points="7 10 12 15 17 10"></polyline>
                             <line x1="12" y1="15" x2="12" y2="3"></line>
                         </svg>
-                        <span>Exportar CSV</span>
+                        <span>CSV</span>
+                    </button>
+                    <button class="btn btn-secondary btn-sm" id="btnExportarBitacoraTxt" type="button" title="Descargar los eventos de esta página como texto">
+                        Descargar TXT
                     </button>
                 </div>
             </div>
 
-            <!-- Divisor Sutil de la Arquitectura Sandwich -->
             <div class="audit-sandwich-divider"></div>
 
-            <!-- Fila Inferior: Filtros de Búsqueda Forense Integrados -->
-            <div class="audit-filter-ribbon" aria-label="Filtros de Búsqueda Forense">
+            <div class="audit-filter-ribbon" aria-label="Filtros de búsqueda">
                 <div class="audit-filters-inline">
-                    <div class="audit-search-box">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="11" cy="11" r="8"></circle>
-                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                        </svg>
-                        <input type="text" id="searchInputAudit" class="audit-search-input" placeholder="Buscar por código (EVT-...), responsable, entidad, acción o hash SHA-256..." autocomplete="off">
-                    </div>
-
-                    <select id="filterEventAudit" class="audit-select-chip" aria-label="Filtrar por clasificación operativa">
-                        <option value="TODOS">Todas las clasificaciones</option>
-                        <option value="SIMULACION">Simulación de Contingencia</option>
-                        <option value="TELEMETRIA">Sondeo de Telemetría</option>
-                        <option value="INSPECCION">Inspección SLA / SFT</option>
-                        <option value="MITIGACION">Mitigación de Incidente</option>
-                        <option value="SEGURIDAD">Conexión Segura CCE</option>
-                        <option value="CIERRE">Sellado y Cierre SFT</option>
+                    <label class="audit-search-box" for="auditActor">
+                        <input type="search" id="auditActor" class="audit-search-input" placeholder="Buscar actor" autocomplete="off">
+                    </label>
+                    <select id="auditEventType" class="audit-select-chip" aria-label="Filtrar por tipo de evento">
+                        <option value="">Todos los eventos</option>
+                        <option value="LOGIN_SUCCESS">Inicio de sesión exitoso</option>
+                        <option value="LOGIN_FAILURE">Inicio de sesión fallido</option>
+                        <option value="LOGOUT">Cierre de sesión</option>
+                        <option value="PASSWORD_CHANGED">Cambio de contraseña</option>
+                        <option value="USER_CREATED">Usuario creado</option>
+                        <option value="USER_REGISTRATION_REQUESTED">Solicitud recibida</option>
+                        <option value="USER_REGISTRATION_APPROVED">Solicitud aprobada</option>
+                        <option value="USER_REGISTRATION_REJECTED">Solicitud rechazada</option>
+                        <option value="INCIDENT_CREATED">Incidente creado</option>
+                        <option value="INCIDENT_AUTO_CREATED">Incidente automático creado</option>
+                        <option value="INCIDENT_CATEGORY_CREATED">Categoría de incidente creada</option>
+                        <option value="INCIDENT_STATUS_CHANGED">Estado de incidente cambiado</option>
+                        <option value="ENTITY_CREATED">Entidad creada</option>
+                        <option value="SFT_REPORT_GENERATED">Reporte SFT generado</option>
                     </select>
-
-                    <select id="filterEntityAudit" class="audit-select-chip" aria-label="Filtrar por entidad financiera">
-                        <option value="TODAS">Todas las entidades</option>
-                        <option value="BCP (Yape)">BCP (Yape)</option>
-                        <option value="BBVA Perú (Plin)">BBVA Perú (Plin)</option>
-                        <option value="Interbank (Plin)">Interbank (Plin)</option>
-                        <option value="Cajas Municipales">Cajas Municipales</option>
-                        <option value="Switch Central CCE">Switch Central CCE</option>
-                        <option value="Red Interbancaria">Red Interbancaria CCE</option>
-                        <option value="BCRP (Circular 0014)">BCRP Central</option>
+                    <select id="auditOutcome" class="audit-select-chip" aria-label="Filtrar por resultado">
+                        <option value="">Todos los resultados</option>
+                        <option value="SUCCESS">Exitoso</option>
+                        <option value="FAILURE">Fallido</option>
                     </select>
-
-                    <select id="filtroAuditoriaEstado" class="audit-select-chip" aria-label="Filtrar por estado de verificación">
-                        <option value="TODOS">Todos los estados</option>
-                        <option value="VALIDO">✓ Íntegro &amp; Inalterable</option>
-                    </select>
+                    <label class="audit-date-filter">Desde
+                        <input type="datetime-local" id="auditDesde" class="audit-select-chip" aria-label="Fecha y hora desde">
+                    </label>
+                    <label class="audit-date-filter">Hasta
+                        <input type="datetime-local" id="auditHasta" class="audit-select-chip" aria-label="Fecha y hora hasta">
+                    </label>
                 </div>
-
-                <button class="btn btn-secondary btn-sm" id="btnResetFiltrosAuditoria" type="button" title="Restablecer filtros de búsqueda">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
-                        <path d="M3 3v5h5"></path>
-                    </svg>
+                <button class="btn btn-secondary btn-sm" id="btnResetFiltrosAuditoria" type="button" title="Restablecer filtros">
                     <span>Restablecer</span>
                 </button>
             </div>
         </section>
 
-        <!-- ====================================================================
-             2. RELLENO DEL SANDWICH: TABLA DE LIBRO MAYOR DISTRIBUIDO FORENSE
-             ==================================================================== -->
-        <section class="audit-table-card">
+        <section class="audit-table-card" aria-labelledby="auditTableHeading">
             <div class="audit-table-top">
                 <div class="audit-ledger-title-cluster">
-                    <div class="ledger-icon-box" title="Libro Mayor Distribuido Inmutable">
+                    <div class="ledger-icon-box" aria-hidden="true">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                            <polyline points="9 12 11 14 15 10"></polyline>
+                            <path d="M4 5h16M4 12h16M4 19h16"></path>
                         </svg>
                     </div>
-                    <div>
-                        <h3>Libro Mayor de Seguridad &amp; Auditoría Criptográfica Forense</h3>
-                        <span style="font-size:0.72rem; color:#94A3B8;">Haga clic en cualquier fila para inspeccionar el dictamen forense y encadenamiento criptográfico.</span>
-                    </div>
+                    <div><h3 id="auditTableHeading">Eventos</h3></div>
                 </div>
-                <span class="audit-count-badge" id="auditTotalCounter">7 eventos &bull; Cadena 100% Íntegra</span>
+                <span class="audit-count-badge" id="auditTotalCounter" aria-live="polite">Cargando eventos…</span>
             </div>
 
             <div class="table-responsive">
-                <table class="ledger-table">
+                <table class="ledger-table" aria-busy="true" id="auditTable">
                     <thead>
                         <tr>
-                            <th style="width: 165px;">Timestamp UTC/PET</th>
-                            <th style="width: 145px;">Código Evento</th>
-                            <th style="width: 220px;">Entidad Financiera</th>
-                            <th style="width: 190px;">Clasificación Operativa</th>
-                            <th>Hash Criptográfico SHA-256</th>
-                            <th style="width: 175px;">Estado de Verificación</th>
+                            <th scope="col">Fecha y hora (UTC)</th>
+                            <th scope="col">Evento</th>
+                            <th scope="col">Resultado</th>
+                            <th scope="col">Actor</th>
+                            <th scope="col">Recurso</th>
+                            <th scope="col">IP de autenticación</th>
                         </tr>
                     </thead>
-                    <tbody id="tableBodyAudit">
-                        <!-- FILA 1: EVT-2026-0041 (BCP Yape) -->
-                        <tr class="ledger-row audit-row" onclick="abrirModalRegistroForense(this)"
-                            data-tipo="SIMULACION" 
-                            data-entidad="BCP (Yape)" 
-                            data-estado="VALIDO" 
-                            data-code="EVT-2026-0041"
-                            data-bloque="#0421"
-                            data-ts="2026-10-31 18:20:15 PET"
-                            data-prevhash="986124d3d72d2543819202cf0b628292a129c926e1393cb603be3fd1c8069046"
-                            data-curhash="7a33d87afd2e5bf8d0f6478f9ca925a9289d11cb6a52c0e6da27664c5b9bf596"
-                            data-user="Frank Vargas Huamán"
-                            data-role="NOC Lead"
-                            data-detalle="Protocolo de Interrupción de Servicio Interbancario BCP Yape y Conmutación a Canal Alterno"
-                            data-search="2026-10-31 18:20:15 EVT-2026-0041 Frank Vargas Huamán NOC Lead Simulación Contingencia BCP Yape Interrupción Servicio Interbancario Conmutación Canal Alterno 7a33d87afd2e5bf8d0f6478f9ca925a9289d11cb6a52c0e6da27664c5b9bf596">
-                            <td class="col-ts-pet col-fecha-iso">2026-10-31 18:20:15 PET</td>
-                            <td>
-                                <span class="col-evento-code">EVT-2026-0041</span>
-                            </td>
-                            <td>
-                                <div class="col-entidad-box">
-                                    <span class="col-entidad-title audit-entity-name">BCP (Yape)</span>
-                                    <span class="col-entidad-desc audit-entity-channel">Banca Privada Interoperable &bull; Canal CCE</span>
-                                    <span class="audit-user-name" style="display:none;">Frank Vargas Huamán</span>
-                                    <span class="audit-user-role" style="display:none;">NOC Lead</span>
-                                </div>
-                            </td>
-                            <td>
-                                <span class="clasif-badge contingencia audit-event-badge">
-                                    <span class="clasif-dot"></span>
-                                    Simulación Contingencia
-                                </span>
-                            </td>
-                            <td>
-                                <div class="ledger-hash-cell crypto-hash-cell">
-                                    <code class="ledger-hash-mono" title="7a33d87afd2e5bf8d0f6478f9ca925a9289d11cb6a52c0e6da27664c5b9bf596">7a33d8...f596</code>
-                                    <button class="btn-copy-hash" type="button" onclick="event.stopPropagation(); copiarHashCripto(this, '7a33d87afd2e5bf8d0f6478f9ca925a9289d11cb6a52c0e6da27664c5b9bf596')" aria-label="Copiar hash SHA-256 completo" title="Copiar hash SHA-256 completo">
-                                        <svg class="icon-svg icon-copy" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                                        </svg>
-                                        <svg class="icon-svg icon-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
-                                            <polyline points="20 6 9 17 4 12"></polyline>
-                                        </svg>
-                                        <span class="copy-tooltip">¡Copiado!</span>
-                                    </button>
-                                </div>
-                            </td>
-                            <td>
-                                <span class="ledger-status-seal audit-status-badge valid">
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                    Íntegro &amp; Inalterable
-                                </span>
-                            </td>
-                        </tr>
-
-                        <!-- FILA 2: EVT-2026-0038 (Red Interbancaria CCE) -->
-                        <tr class="ledger-row audit-row" onclick="abrirModalRegistroForense(this)"
-                            data-tipo="TELEMETRIA" 
-                            data-entidad="Red Interbancaria" 
-                            data-estado="VALIDO" 
-                            data-code="EVT-2026-0038"
-                            data-bloque="#0420"
-                            data-ts="2026-10-31 18:05:40 PET"
-                            data-prevhash="5054ba9b724f114c0296716a4be8556d11b2299d255148671400bf1b147fb120"
-                            data-curhash="986124d3d72d2543819202cf0b628292a129c926e1393cb603be3fd1c8069046"
-                            data-user="Sistema Autónomo NOC"
-                            data-role="Telemetría Core"
-                            data-detalle="Monitoreo de Disponibilidad & Sincronía en 5 Entidades del Switch Central CCE"
-                            data-search="2026-10-31 18:05:40 EVT-2026-0038 Sistema Autónomo NOC Telemetría Core Sondeo Telemetría Red Interbancaria CCE 5 Entidades 986124d3d72d2543819202cf0b628292a129c926e1393cb603be3fd1c8069046">
-                            <td class="col-ts-pet col-fecha-iso">2026-10-31 18:05:40 PET</td>
-                            <td>
-                                <span class="col-evento-code">EVT-2026-0038</span>
-                            </td>
-                            <td>
-                                <div class="col-entidad-box">
-                                    <span class="col-entidad-title audit-entity-name">Red Interbancaria CCE</span>
-                                    <span class="col-entidad-desc audit-entity-channel">Malla Nacional de Conectividad &bull; Switch Central</span>
-                                    <span class="audit-user-name" style="display:none;">Sistema Autónomo NOC</span>
-                                    <span class="audit-user-role" style="display:none;">Telemetría Core</span>
-                                </div>
-                            </td>
-                            <td>
-                                <span class="clasif-badge telemetria audit-event-badge">
-                                    <span class="clasif-dot"></span>
-                                    Sondeo Telemetría
-                                </span>
-                            </td>
-                            <td>
-                                <div class="ledger-hash-cell crypto-hash-cell">
-                                    <code class="ledger-hash-mono" title="986124d3d72d2543819202cf0b628292a129c926e1393cb603be3fd1c8069046">986124...9046</code>
-                                    <button class="btn-copy-hash" type="button" onclick="event.stopPropagation(); copiarHashCripto(this, '986124d3d72d2543819202cf0b628292a129c926e1393cb603be3fd1c8069046')" aria-label="Copiar hash SHA-256 completo" title="Copiar hash SHA-256 completo">
-                                        <svg class="icon-svg icon-copy" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                                        </svg>
-                                        <svg class="icon-svg icon-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
-                                            <polyline points="20 6 9 17 4 12"></polyline>
-                                        </svg>
-                                        <span class="copy-tooltip">¡Copiado!</span>
-                                    </button>
-                                </div>
-                            </td>
-                            <td>
-                                <span class="ledger-status-seal audit-status-badge valid">
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                    Íntegro &amp; Inalterable
-                                </span>
-                            </td>
-                        </tr>
-
-                        <!-- FILA 3: EVT-2026-0035 (Switch Central CCE) -->
-                        <tr class="ledger-row audit-row" onclick="abrirModalRegistroForense(this)"
-                            data-tipo="INSPECCION" 
-                            data-entidad="Switch Central CCE" 
-                            data-estado="VALIDO" 
-                            data-code="EVT-2026-0035"
-                            data-bloque="#0419"
-                            data-ts="2026-10-31 17:45:00 PET"
-                            data-prevhash="e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-                            data-curhash="5054ba9b724f114c0296716a4be8556d11b2299d255148671400bf1b147fb120"
-                            data-user="Prof. Zamata"
-                            data-role="Auditor BCRP / Jurado"
-                            data-detalle="Auditoría de Liquidación & Cumplimiento SLA 30 min bajo Circular BCRP 0014"
-                            data-search="2026-10-31 17:45:00 EVT-2026-0035 Prof. Zamata Auditor BCRP Jurado Inspección SLA SFT Switch Central CCE Liquidación 5054ba9b724f114c0296716a4be8556d11b2299d255148671400bf1b147fb120">
-                            <td class="col-ts-pet col-fecha-iso">2026-10-31 17:45:00 PET</td>
-                            <td>
-                                <span class="col-evento-code">EVT-2026-0035</span>
-                            </td>
-                            <td>
-                                <div class="col-entidad-box">
-                                    <span class="col-entidad-title audit-entity-name">Switch Central CCE</span>
-                                    <span class="col-entidad-desc audit-entity-channel">Cámara de Compensación &bull; Liquidación Inmediata</span>
-                                    <span class="audit-user-name" style="display:none;">Prof. Zamata</span>
-                                    <span class="audit-user-role" style="display:none;">Auditor BCRP / Jurado</span>
-                                </div>
-                            </td>
-                            <td>
-                                <span class="clasif-badge inspeccion audit-event-badge">
-                                    <span class="clasif-dot"></span>
-                                    Inspección SLA / SFT
-                                </span>
-                            </td>
-                            <td>
-                                <div class="ledger-hash-cell crypto-hash-cell">
-                                    <code class="ledger-hash-mono" title="5054ba9b724f114c0296716a4be8556d11b2299d255148671400bf1b147fb120">5054ba...b120</code>
-                                    <button class="btn-copy-hash" type="button" onclick="event.stopPropagation(); copiarHashCripto(this, '5054ba9b724f114c0296716a4be8556d11b2299d255148671400bf1b147fb120')" aria-label="Copiar hash SHA-256 completo" title="Copiar hash SHA-256 completo">
-                                        <svg class="icon-svg icon-copy" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                                        </svg>
-                                        <svg class="icon-svg icon-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
-                                            <polyline points="20 6 9 17 4 12"></polyline>
-                                        </svg>
-                                        <span class="copy-tooltip">¡Copiado!</span>
-                                    </button>
-                                </div>
-                            </td>
-                            <td>
-                                <span class="ledger-status-seal audit-status-badge valid">
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                    Íntegro &amp; Inalterable
-                                </span>
-                            </td>
-                        </tr>
-
-                        <!-- FILA 4: EVT-2026-0032 (BBVA Perú Plin) -->
-                        <tr class="ledger-row audit-row" onclick="abrirModalRegistroForense(this)"
-                            data-tipo="SEGURIDAD" 
-                            data-entidad="BBVA Perú (Plin)" 
-                            data-estado="VALIDO" 
-                            data-code="EVT-2026-0032"
-                            data-bloque="#0418"
-                            data-ts="2026-10-31 17:15:10 PET"
-                            data-prevhash="a8f3c7e9124a954bbce0014a098ef65719bc45129841cbde9017643b21814e91"
-                            data-curhash="6c4a88f28b492b49df5efc982390a1f49635b2e9d29f8f41399e289c1b74e62a"
-                            data-user="Joel Olaya Vivas"
-                            data-role="Seguridad TI"
-                            data-detalle="Validación de Canal Seguro Dedicado e Interoperabilidad Inmediata Plin"
-                            data-search="2026-10-31 17:15:10 EVT-2026-0032 Joel Olaya Vivas Seguridad TI Conexión Segura BBVA Perú Plin Canal Cifrado 6c4a88f28b492b49df5efc982390a1f49635b2e9d29f8f41399e289c1b74e62a">
-                            <td class="col-ts-pet col-fecha-iso">2026-10-31 17:15:10 PET</td>
-                            <td>
-                                <span class="col-evento-code">EVT-2026-0032</span>
-                            </td>
-                            <td>
-                                <div class="col-entidad-box">
-                                    <span class="col-entidad-title audit-entity-name">BBVA Perú (Plin)</span>
-                                    <span class="col-entidad-desc audit-entity-channel">Banca Privada Interoperable &bull; Enlace CCE</span>
-                                    <span class="audit-user-name" style="display:none;">Joel Olaya Vivas</span>
-                                    <span class="audit-user-role" style="display:none;">Seguridad TI</span>
-                                </div>
-                            </td>
-                            <td>
-                                <span class="clasif-badge seguridad audit-event-badge">
-                                    <span class="clasif-dot"></span>
-                                    Conexión Segura CCE
-                                </span>
-                            </td>
-                            <td>
-                                <div class="ledger-hash-cell crypto-hash-cell">
-                                    <code class="ledger-hash-mono" title="6c4a88f28b492b49df5efc982390a1f49635b2e9d29f8f41399e289c1b74e62a">6c4a88...e62a</code>
-                                    <button class="btn-copy-hash" type="button" onclick="event.stopPropagation(); copiarHashCripto(this, '6c4a88f28b492b49df5efc982390a1f49635b2e9d29f8f41399e289c1b74e62a')" aria-label="Copiar hash SHA-256 completo" title="Copiar hash SHA-256 completo">
-                                        <svg class="icon-svg icon-copy" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                                        </svg>
-                                        <svg class="icon-svg icon-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
-                                            <polyline points="20 6 9 17 4 12"></polyline>
-                                        </svg>
-                                        <span class="copy-tooltip">¡Copiado!</span>
-                                    </button>
-                                </div>
-                            </td>
-                            <td>
-                                <span class="ledger-status-seal audit-status-badge valid">
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                    Íntegro &amp; Inalterable
-                                </span>
-                            </td>
-                        </tr>
-
-                        <!-- FILA 5: EVT-2026-0028 (Interbank Plin) -->
-                        <tr class="ledger-row audit-row" onclick="abrirModalRegistroForense(this)"
-                            data-tipo="MITIGACION" 
-                            data-entidad="Interbank (Plin)" 
-                            data-estado="VALIDO" 
-                            data-code="EVT-2026-0028"
-                            data-bloque="#0417"
-                            data-ts="2026-10-31 16:30:22 PET"
-                            data-prevhash="4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a"
-                            data-curhash="e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-                            data-user="Fernando Romero Requejo"
-                            data-role="Operador NOC"
-                            data-detalle="Restablecimiento de Canal Interbancario Homologado y Reanudación de Pagos"
-                            data-search="2026-10-31 16:30:22 EVT-2026-0028 Fernando Romero Requejo Operador NOC Mitigación Incidente Interbank Plin Restablecimiento Canal e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855">
-                            <td class="col-ts-pet col-fecha-iso">2026-10-31 16:30:22 PET</td>
-                            <td>
-                                <span class="col-evento-code">EVT-2026-0028</span>
-                            </td>
-                            <td>
-                                <div class="col-entidad-box">
-                                    <span class="col-entidad-title audit-entity-name">Interbank (Plin)</span>
-                                    <span class="col-entidad-desc audit-entity-channel">Banca Privada &bull; Canal Empresa &bull; Enlace CCE</span>
-                                    <span class="audit-user-name" style="display:none;">Fernando Romero Requejo</span>
-                                    <span class="audit-user-role" style="display:none;">Operador NOC</span>
-                                </div>
-                            </td>
-                            <td>
-                                <span class="clasif-badge mitigacion audit-event-badge">
-                                    <span class="clasif-dot"></span>
-                                    Mitigación Incidente
-                                </span>
-                            </td>
-                            <td>
-                                <div class="ledger-hash-cell crypto-hash-cell">
-                                    <code class="ledger-hash-mono" title="e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855">e3b0c4...b855</code>
-                                    <button class="btn-copy-hash" type="button" onclick="event.stopPropagation(); copiarHashCripto(this, 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855')" aria-label="Copiar hash SHA-256 completo" title="Copiar hash SHA-256 completo">
-                                        <svg class="icon-svg icon-copy" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                                        </svg>
-                                        <svg class="icon-svg icon-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
-                                            <polyline points="20 6 9 17 4 12"></polyline>
-                                        </svg>
-                                        <span class="copy-tooltip">¡Copiado!</span>
-                                    </button>
-                                </div>
-                            </td>
-                            <td>
-                                <span class="ledger-status-seal audit-status-badge valid">
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                    Íntegro &amp; Inalterable
-                                </span>
-                            </td>
-                        </tr>
-
-                        <!-- FILA 6: EVT-2026-0022 (Cajas Municipales) -->
-                        <tr class="ledger-row audit-row" onclick="abrirModalRegistroForense(this)"
-                            data-tipo="SEGURIDAD" 
-                            data-entidad="Cajas Municipales" 
-                            data-estado="VALIDO" 
-                            data-code="EVT-2026-0022"
-                            data-bloque="#0416"
-                            data-ts="2026-10-31 15:10:04 PET"
-                            data-prevhash="1b8f44d9302e5b72ca08d66ef4b1a477382210de43a8849b254a6120ef9b8412"
-                            data-curhash="a8f3c7e9124a954bbce0014a098ef65719bc45129841cbde9017643b21814e91"
-                            data-user="Joel Olaya Vivas"
-                            data-role="Seguridad TI"
-                            data-detalle="Inspección de Enlace Macro-Regional Caja Cusco & Caja de los Andes con CCE"
-                            data-search="2026-10-31 15:10:04 EVT-2026-0022 Joel Olaya Vivas Seguridad TI Conexión Segura Cajas Municipales Caja Cusco Caja Andes Macro Sur a8f3c7e9124a954bbce0014a098ef65719bc45129841cbde9017643b21814e91">
-                            <td class="col-ts-pet col-fecha-iso">2026-10-31 15:10:04 PET</td>
-                            <td>
-                                <span class="col-evento-code">EVT-2026-0022</span>
-                            </td>
-                            <td>
-                                <div class="col-entidad-box">
-                                    <span class="col-entidad-title audit-entity-name">Cajas Municipales</span>
-                                    <span class="col-entidad-desc audit-entity-channel">Caja Cusco &bull; Caja de los Andes &bull; Macro Sur</span>
-                                    <span class="audit-user-name" style="display:none;">Joel Olaya Vivas</span>
-                                    <span class="audit-user-role" style="display:none;">Seguridad TI</span>
-                                </div>
-                            </td>
-                            <td>
-                                <span class="clasif-badge seguridad audit-event-badge">
-                                    <span class="clasif-dot"></span>
-                                    Conexión Segura CCE
-                                </span>
-                            </td>
-                            <td>
-                                <div class="ledger-hash-cell crypto-hash-cell">
-                                    <code class="ledger-hash-mono" title="a8f3c7e9124a954bbce0014a098ef65719bc45129841cbde9017643b21814e91">a8f3c7...4e91</code>
-                                    <button class="btn-copy-hash" type="button" onclick="event.stopPropagation(); copiarHashCripto(this, 'a8f3c7e9124a954bbce0014a098ef65719bc45129841cbde9017643b21814e91')" aria-label="Copiar hash SHA-256 completo" title="Copiar hash SHA-256 completo">
-                                        <svg class="icon-svg icon-copy" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                                        </svg>
-                                        <svg class="icon-svg icon-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
-                                            <polyline points="20 6 9 17 4 12"></polyline>
-                                        </svg>
-                                        <span class="copy-tooltip">¡Copiado!</span>
-                                    </button>
-                                </div>
-                            </td>
-                            <td>
-                                <span class="ledger-status-seal audit-status-badge valid">
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                    Íntegro &amp; Inalterable
-                                </span>
-                            </td>
-                        </tr>
-
-                        <!-- FILA 7: EVT-2026-0015 (BCRP Central) -->
-                        <tr class="ledger-row audit-row" onclick="abrirModalRegistroForense(this)"
-                            data-tipo="CIERRE" 
-                            data-entidad="BCRP (Circular 0014)" 
-                            data-estado="VALIDO" 
-                            data-code="EVT-2026-0015"
-                            data-bloque="#0415"
-                            data-ts="2026-10-31 14:02:18 PET"
-                            data-prevhash="0000000000000000000000000000000000000000000000000000000000000000"
-                            data-curhash="4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a"
-                            data-user="Frank Vargas Huamán"
-                            data-role="NOC Lead"
-                            data-detalle="Acta Oficial de Cierre Operativo SFT y Sellado Criptográfico de Período"
-                            data-search="2026-10-31 14:02:18 EVT-2026-0015 Frank Vargas Huamán NOC Lead Sellado Cierre SFT BCRP Circular 0014 Acta Oficial 4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a">
-                            <td class="col-ts-pet col-fecha-iso">2026-10-31 14:02:18 PET</td>
-                            <td>
-                                <span class="col-evento-code">EVT-2026-0015</span>
-                            </td>
-                            <td>
-                                <div class="col-entidad-box">
-                                    <span class="col-entidad-title audit-entity-name">BCRP (Circular 0014)</span>
-                                    <span class="col-entidad-desc audit-entity-channel">Banco Central de Reserva del Perú &bull; Sede Central</span>
-                                    <span class="audit-user-name" style="display:none;">Frank Vargas Huamán</span>
-                                    <span class="audit-user-role" style="display:none;">NOC Lead</span>
-                                </div>
-                            </td>
-                            <td>
-                                <span class="clasif-badge cierre audit-event-badge">
-                                    <span class="clasif-dot"></span>
-                                    Sellado y Cierre SFT
-                                </span>
-                            </td>
-                            <td>
-                                <div class="ledger-hash-cell crypto-hash-cell">
-                                    <code class="ledger-hash-mono" title="4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a">4b2277...bf8a</code>
-                                    <button class="btn-copy-hash" type="button" onclick="event.stopPropagation(); copiarHashCripto(this, '4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a')" aria-label="Copiar hash SHA-256 completo" title="Copiar hash SHA-256 completo">
-                                        <svg class="icon-svg icon-copy" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                                        </svg>
-                                        <svg class="icon-svg icon-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
-                                            <polyline points="20 6 9 17 4 12"></polyline>
-                                        </svg>
-                                        <span class="copy-tooltip">¡Copiado!</span>
-                                    </button>
-                                </div>
-                            </td>
-                            <td>
-                                <span class="ledger-status-seal audit-status-badge valid">
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                    Íntegro &amp; Inalterable
-                                </span>
-                            </td>
-                        </tr>
-                    </tbody>
+                    <tbody id="tableBodyAudit"></tbody>
                 </table>
             </div>
         </section>
 
-        <!-- ====================================================================
-             3. PAN INFERIOR: Franja Anclada con Validación Ininterrumpida
-             ==================================================================== -->
-        <footer class="audit-footer-dock">
-            <div style="display: flex; align-items: center; gap: 8px;">
-                <span class="status-dot online"></span>
-                <span>Registro Inmutable Distribuido &bull; Función Resumen SHA-256 (FIPS 180-4) &bull; Gerencia de Operaciones Monetarias BCRP</span>
-            </div>
-            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-                <span class="dock-seal-active">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                    Validación de Integridad Ininterrumpida: 100% Conforme
-                </span>
-                <span style="color: rgba(255, 255, 255, 0.2);">&bull;</span>
-                <span style="color: #E2B357; font-weight: 700;">Frank Vargas Huamán (Frankosyni @frankitoromas-tech)</span>
+        <footer class="audit-footer-dock" aria-label="Paginación de eventos">
+            <span id="auditPageSummary" aria-live="polite">Página 1</span>
+            <div class="audit-pagination-controls">
+                <button class="btn btn-secondary btn-sm" id="auditPrevious" type="button" disabled>Anterior</button>
+                <button class="btn btn-secondary btn-sm" id="auditNext" type="button" disabled>Siguiente</button>
             </div>
         </footer>
-
+        <div id="auditStateMessage" role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0"></div>
     </main>
-
-    <!-- Modal: Dictamen Oficial y Verificación Criptográfica BCRP -->
-    <div class="modal-overlay" id="modalVerificacionCriptografica" role="dialog" aria-modal="true" aria-labelledby="tituloModalCripto">
-        <div class="modal-card modal-lg audit-crypto-modal">
-            <div class="modal-header">
-                <div style="display: flex; align-items: center; gap: 12px;">
-                    <span class="audit-modal-emblem">
-                        <svg width="26" height="26" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <circle cx="18" cy="18" r="16.5" stroke="#E2B357" stroke-width="1.5" fill="#0B132B"/>
-                            <path d="M10 14.5L18 9L26 14.5H10Z" fill="#E2B357"/>
-                            <rect x="11" y="15" width="14" height="1.5" rx="0.5" fill="#E2B357"/>
-                            <rect x="12" y="17.5" width="2" height="6.5" rx="0.5" fill="#E2B357"/>
-                            <rect x="15.3" y="17.5" width="2" height="6.5" rx="0.5" fill="#E2B357"/>
-                            <rect x="18.7" y="17.5" width="2" height="6.5" rx="0.5" fill="#E2B357"/>
-                            <rect x="22" y="17.5" width="2" height="6.5" rx="0.5" fill="#E2B357"/>
-                            <rect x="10.5" y="24.5" width="15" height="1.5" rx="0.5" fill="#E2B357"/>
-                        </svg>
-                    </span>
-                    <div>
-                        <h3 id="tituloModalCripto" style="margin:0; font-size:1.05rem; font-weight:800; color:#F8FAFC;">
-                            Dictamen Oficial de Integridad Criptográfica BCRP
-                        </h3>
-                        <p id="subtituloModalCripto" style="margin:2px 0 0 0; font-size:0.73rem; color:#94A3B8;">
-                            Supervisión de Vigilancia de Sistemas de Pagos &bull; Circular BCRP N° 0014-2023 (Art. 12)
-                        </p>
-                    </div>
-                </div>
-                <button class="modal-close" id="btnCerrarModalCripto" type="button" onclick="cerrarModalCripto()" aria-label="Cerrar dictamen">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="18" y1="6" x2="6" y2="18"></line>
-                        <line x1="6" y1="6" x2="18" y2="18"></line>
-                    </svg>
-                </button>
-            </div>
-
-            <div class="modal-body" style="padding: 20px 22px;">
-                <!-- Hero Banner de Estado Regulatorio -->
-                <div class="audit-dictamen-banner" style="display:flex; align-items:center; gap:14px; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.28); border-radius:10px; padding:12px 16px; margin-bottom:14px;">
-                    <div style="width:38px; height:38px; border-radius:8px; background:rgba(16,185,129,0.16); border:1px solid rgba(16,185,129,0.35); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                            <polyline points="9 12 11 14 15 10"></polyline>
-                        </svg>
-                    </div>
-                    <div style="display:flex; flex-direction:column; gap:3px;">
-                        <div style="display:flex; align-items:center; gap:7px; font-size:0.84rem; font-weight:800; color:#10B981; letter-spacing:0.02em;">
-                            <span class="status-dot online"></span>
-                            <span id="txtModalEstadoForense">CADENA DE LIBRO MAYOR 100% ÍNTEGRA &bull; NO REPUDIO CONFIRMADO</span>
-                        </div>
-                        <div style="font-size:0.73rem; color:#94A3B8;">
-                            Sello TSA: <span id="criptoModalTimestamp" class="font-mono">--:--:-- PET</span> &bull; 
-                            Auditor: <strong id="criptoModalAuditor" style="color:#F8FAFC;">Frank Vargas Huamán (NOC Lead)</strong>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Bloque Criptográfico: Cadena de Bloques / Hashes y Firma Digital BCRP -->
-                <div class="crypto-chain-box">
-                    <div class="crypto-chain-row">
-                        <span class="crypto-chain-lbl">Cadena de Registro / Bloque:</span>
-                        <strong id="modalBloqueId" style="color:#E2B357; font-family:'JetBrains Mono',monospace; font-size:0.75rem;">Bloque #0421 &bull; Libro Mayor Distribuido BCRP</strong>
-                    </div>
-                    <div class="crypto-chain-row">
-                        <span class="crypto-chain-lbl">Hash Anterior (Prev Hash):</span>
-                        <code id="modalPrevHash" class="crypto-chain-hash prev">986124d3d72d2543819202cf0b628292a129c926e1393cb603be3fd1c8069046</code>
-                    </div>
-                    <div class="crypto-chain-row">
-                        <span class="crypto-chain-lbl">Hash Actual (Current Hash):</span>
-                        <code id="criptoModalHash" class="crypto-chain-hash">7a33d87afd2e5bf8d0f6478f9ca925a9289d11cb6a52c0e6da27664c5b9bf596</code>
-                    </div>
-                    <div class="crypto-chain-row">
-                        <span class="crypto-chain-lbl">Firma Digital BCRP:</span>
-                        <span id="modalFirmaBcrp" class="crypto-chain-hash sign">Firma Digital RSA-4096 / SHA-256 &bull; Autoridad Certificadora BCRP-PKI (Validez Jurídica Plena)</span>
-                    </div>
-                </div>
-
-                <!-- Grilla de 4 KPIs Regulatorios BCRP -->
-                <div class="audit-kpi-grid" style="display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:14px;">
-                    <div style="background:#0B0F17; border:1px solid rgba(255,255,255,0.07); border-radius:8px; padding:10px 12px; display:flex; flex-direction:column; gap:3px;">
-                        <div style="font-size:0.65rem; color:#64748B; font-weight:600; text-transform:uppercase;">Registros Auditados</div>
-                        <div class="kpi-value text-emerald" style="font-size:1.05rem; font-weight:800; font-family:'JetBrains Mono',monospace; color:#10B981;">7 de 7</div>
-                        <div style="font-size:0.65rem; color:#94A3B8;">100% Sin discrepancias</div>
-                    </div>
-                    <div style="background:#0B0F17; border:1px solid rgba(255,255,255,0.07); border-radius:8px; padding:10px 12px; display:flex; flex-direction:column; gap:3px;">
-                        <div style="font-size:0.65rem; color:#64748B; font-weight:600; text-transform:uppercase;">Algoritmo Certificado</div>
-                        <div class="kpi-value text-gold" style="font-size:1.05rem; font-weight:800; font-family:'JetBrains Mono',monospace; color:#E2B357;">SHA-256</div>
-                        <div style="font-size:0.65rem; color:#94A3B8;">FIPS 180-4 / RFC 6234</div>
-                    </div>
-                    <div style="background:#0B0F17; border:1px solid rgba(255,255,255,0.07); border-radius:8px; padding:10px 12px; display:flex; flex-direction:column; gap:3px;">
-                        <div style="font-size:0.65rem; color:#64748B; font-weight:600; text-transform:uppercase;">Principio Probatorio</div>
-                        <div class="kpi-value text-sky" style="font-size:1.05rem; font-weight:800; font-family:'JetBrains Mono',monospace; color:#38BDF8;">No Repudio</div>
-                        <div style="font-size:0.65rem; color:#94A3B8;">Inalterabilidad técnica</div>
-                    </div>
-                    <div style="background:#0B0F17; border:1px solid rgba(255,255,255,0.07); border-radius:8px; padding:10px 12px; display:flex; flex-direction:column; gap:3px;">
-                        <div style="font-size:0.65rem; color:#64748B; font-weight:600; text-transform:uppercase;">Normativa Aplicable</div>
-                        <div class="kpi-value text-emerald" style="font-size:1.05rem; font-weight:800; font-family:'JetBrains Mono',monospace; color:#10B981;">Art. 12</div>
-                        <div style="font-size:0.65rem; color:#94A3B8;">Circular BCRP N° 0014</div>
-                    </div>
-                </div>
-
-                <!-- Dictamen Técnico Bancario Formal -->
-                <div style="background:#090E18; border:1px solid rgba(255,255,255,0.06); border-left:3px solid #E2B357; border-radius:6px; padding:12px 14px; margin-bottom:14px;">
-                    <h4 style="margin:0 0 6px 0; font-size:0.80rem; text-transform:uppercase; letter-spacing:0.04em; color:#E2B357;">
-                        Conclusión de Supervisión &amp; Validez Jurídica
-                    </h4>
-                    <p id="modalTextoConclusion" style="margin:0; font-size:0.79rem; line-height:1.55; color:#CBD5E1;">
-                        Se certifica que la bitácora oficial del Switch Central CCE mantiene estricta inalterabilidad en su secuencia cronológica. Las funciones resumen SHA-256 y el encadenamiento de registros han sido recalculados de forma autónoma en memoria con resultado satisfactorio, garantizando la inmutabilidad de los eventos de contingencia, mitigación y cierre operativo.
-                    </p>
-                </div>
-            </div>
-
-            <div class="modal-footer" style="padding:12px 22px; background:#0B0F17; border-top:1px solid rgba(255,255,255,0.08); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                    <button class="btn btn-secondary btn-sm" id="btnCopiarJsonForense" type="button" onclick="copiarJsonAuditoriaExterna()" title="Copiar especificación JSON para auditoría externa BCRP">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="16 18 22 12 16 6"></polyline>
-                            <polyline points="8 6 2 12 8 18"></polyline>
-                        </svg>
-                        <span>Copiar JSON para Auditoría Externa</span>
-                    </button>
-                    <button class="btn btn-dictamen-sha btn-sm" type="button" onclick="descargarDictamenRegulatorioSha256(); cerrarModalCripto();" title="Descargar dictamen regulatorio formal">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                            <polyline points="7 10 12 15 17 10"></polyline>
-                            <line x1="12" y1="15" x2="12" y2="3"></line>
-                        </svg>
-                        <span>Descargar Dictamen</span>
-                    </button>
-                </div>
-                <button class="btn btn-primary btn-sm" type="button" onclick="cerrarModalCripto()">
-                    <span>Entendido y Conforme</span>
-                </button>
-            </div>
-        </div>
-    </div>
 
     <!-- Scripts Esenciales Registrados -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.9/purify.min.js" integrity="sha512-9+ilAOeXY8qy2bw/h51MmliNNHvdyhTpLIlqDmVpD26z8VjVJsUJtk5rhbDIUvYiD+EpGoAu0xTa7MhZohFQjA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="js/svg-icons.js"></script>
     <script src="js/sound-fx.js"></script>
+    <script src="js/api-client.js"></script>
+    <script src="js/auditoria.js"></script>
     <script src="js/auth-rbac.js"></script>
     <script src="js/command-palette.js"></script>
     <script src="js/app.js"></script>
-    <script>
-        // Actualización en Tiempo Real del Reloj Oficial del Perú
-        function actualizarReloj() {
-            const reloj = document.getElementById('relojUtc');
-            if (reloj) {
-                const ahora = new Date();
-                const horaLima = ahora.toLocaleTimeString('es-PE', { timeZone: 'America/Lima', hour12: false });
-                reloj.textContent = `${horaLima} PET`;
-            }
-        }
-        setInterval(actualizarReloj, 1000);
-        actualizarReloj();
 
-        // 1. Apertura de Modal de Inspección Forense por Fila Específica
-        let REGISTRO_SELECCIONADO = null;
-
-        function abrirModalRegistroForense(fila) {
-            if (!fila) return;
-            if (window.SoundFX && typeof window.SoundFX.playPop === 'function') {
-                window.SoundFX.playPop();
-            }
-
-            const code = fila.getAttribute('data-code') || 'EVT-2026-0041';
-            const bloque = fila.getAttribute('data-bloque') || '#0421';
-            const entidad = fila.getAttribute('data-entidad') || 'BCP (Yape)';
-            const ts = fila.getAttribute('data-ts') || '2026-10-31 18:20:15 PET';
-            const prevHash = fila.getAttribute('data-prevhash') || '0000000000000000000000000000000000000000000000000000000000000000';
-            const curHash = fila.getAttribute('data-curhash') || '7a33d87afd2e5bf8d0f6478f9ca925a9289d11cb6a52c0e6da27664c5b9bf596';
-            const user = fila.getAttribute('data-user') || 'Frank Vargas Huamán';
-            const role = fila.getAttribute('data-role') || 'NOC Lead';
-            const detalle = fila.getAttribute('data-detalle') || 'Evento Operacional de Pasarela';
-
-            REGISTRO_SELECCIONADO = {
-                codigoEvento: code,
-                bloqueRegistro: bloque,
-                entidadFinanciera: entidad,
-                timestamp: ts,
-                hashAnterior: prevHash,
-                hashActual: curHash,
-                responsable: `${user} (${role})`,
-                detalleOperativo: detalle,
-                algoritmo: "SHA-256 (FIPS 180-4 / RFC 6234)",
-                normativa: "Circular BCRP N° 0014-2023 (Art. 12)",
-                estado: "Íntegro & Inalterable",
-                validezProbatoria: "No Repudio Jurídico Pleno"
-            };
-
-            document.getElementById('modalBloqueId').textContent = `Bloque ${bloque} • ${code} (${entidad})`;
-            document.getElementById('modalPrevHash').textContent = prevHash;
-            document.getElementById('criptoModalHash').textContent = curHash;
-            document.getElementById('criptoModalTimestamp').textContent = ts;
-            document.getElementById('criptoModalAuditor').textContent = `${user} (${role})`;
-            document.getElementById('modalTextoConclusion').textContent = 
-                `Se certifica que el registro ${code} correspondiente a ${entidad} mantiene estricta inalterabilidad en el Libro Mayor Distribuido del BCRP. Su hash SHA-256 ${curHash} encadena matemáticamente con el bloque anterior (${bloque}), garantizando el principio de no repudio conforme a la Circular BCRP 0014-2023.`;
-
-            const modal = document.getElementById('modalVerificacionCriptografica');
-            if (modal) modal.classList.add('active');
-        }
-
-        // 2. Copiar JSON para Auditoría Externa
-        function copiarJsonAuditoriaExterna() {
-            const btn = document.getElementById('btnCopiarJsonForense');
-            const dataToCopy = REGISTRO_SELECCIONADO || {
-                sistema: "SIGIR - BCRP (Sistema Integral de Gestión de Incidentes Regulatorios)",
-                normativa: "Circular BCRP N° 0014-2023 Art. 12",
-                libroMayor: "Distribuido & Encadenado SHA-256",
-                auditorOficial: "Frank Vargas Huamán (NOC Lead)",
-                fechaAuditoria: new Date().toISOString()
-            };
-
-            const jsonStr = JSON.stringify(dataToCopy, null, 2);
-            navigator.clipboard.writeText(jsonStr).then(() => {
-                if (window.SoundFX && typeof window.SoundFX.playSuccess === 'function') {
-                    window.SoundFX.playSuccess();
-                }
-                const originalText = btn.innerHTML;
-                btn.innerHTML = `<span style="color:#10B981; font-weight:700;">✓ ¡JSON Copiado al Portapapeles!</span>`;
-                setTimeout(() => {
-                    btn.innerHTML = originalText;
-                }, 2000);
-            }).catch(() => {
-                alert("JSON copiado al portapapeles.");
-            });
-        }
-
-        // 3. Descargar Dictamen Regulatorio Formal con Sello SHA-256
-        async function descargarDictamenRegulatorioSha256() {
-            if (window.SoundFX && typeof window.SoundFX.playClick === 'function') {
-                window.SoundFX.playClick();
-            }
-
-            const ahora = new Date();
-            const fechaLima = ahora.toLocaleDateString('es-PE', { timeZone: 'America/Lima', year: 'numeric', month: '2-digit', day: '2-digit' });
-            const horaLima = ahora.toLocaleTimeString('es-PE', { timeZone: 'America/Lima', hour12: false });
-
-            let contenido = "===============================================================================\n";
-            contenido += "BANCO CENTRAL DE RESERVA DEL PERÚ (BCRP)\n";
-            contenido += "SUBGERENCIA DE OPERACIONES DE PAGO & VIGILANCIA DE SISTEMAS\n";
-            contenido += "DICTAMEN TÉCNICO REGULATORIO DE INTEGRIDAD CRIPTOGRÁFICA\n";
-            contenido += "===============================================================================\n\n";
-            contenido += `FECHA DE EMISIÓN: ${fechaLima} ${horaLima} PET\n`;
-            contenido += `AUDITOR RESPONSABLE: Frank Vargas Huamán (NOC Lead & Arquitecto de Software)\n`;
-            contenido += `NORMATIVA: Circular BCRP N° 0014-2023 • Art. 12 (Trazabilidad y Validez Probatoria)\n`;
-            contenido += `SISTEMA: SIGIR - BCRP (Supervisión Switch Central CCE & Pasarelas Interbancarias)\n`;
-            contenido += `ALGORITMO RESUMEN: SHA-256 (FIPS 180-4 / RFC 6234) • No Repudio Institucional\n\n`;
-            contenido += "-------------------------------------------------------------------------------\n";
-            contenido += "REGISTRO DE EVENTOS DEL LIBRO MAYOR DISTRIBUIDO:\n";
-            contenido += "-------------------------------------------------------------------------------\n";
-
-            const filas = document.querySelectorAll('#tbodyAuditoria tr.audit-row');
-            filas.forEach(f => {
-                if (f.style.display !== 'none') {
-                    const code = f.getAttribute('data-code') || 'EVT-XXXX';
-                    const ts = f.getAttribute('data-ts') || '';
-                    const entidad = f.getAttribute('data-entidad') || '';
-                    const hash = f.getAttribute('data-curhash') || '';
-                    const user = f.getAttribute('data-user') || '';
-                    contenido += `[${code}] ${ts} | ${entidad}\n`;
-                    contenido += `  Responsable: ${user}\n`;
-                    contenido += `  Hash SHA-256: ${hash}\n`;
-                    contenido += `  Estado: Íntegro & Inalterable (Conforme BCRP)\n\n`;
-                }
-            });
-
-            // Sello Consolidado
-            let dataParaFirma = contenido;
-            let firmaConsolidada = "7a33d87afd2e5bf8d0f6478f9ca925a9289d11cb6a52c0e6da27664c5b9bf596";
-            if (typeof calcularSha256 === 'function') {
-                try {
-                    firmaConsolidada = await calcularSha256(dataParaFirma);
-                } catch(e) {}
-            }
-
-            contenido += "-------------------------------------------------------------------------------\n";
-            contenido += `SELLO CRIPTOGRÁFICO DE CIERRE BCRP SHA-256:\n${firmaConsolidada}\n`;
-            contenido += "FIRMA DIGITAL OFICIAL: RSA-4096 / SHA-256 • PKI AUTORIDAD CERTIFICADORA BCRP\n";
-            contenido += "===============================================================================\n";
-            contenido += "DICTAMEN TÉCNICO: CADENA 100% CONFORME, INALTERABLE Y SIN DISCREPANCIAS.\n";
-            contenido += "===============================================================================\n";
-
-            const blob = new Blob([contenido], { type: 'text/plain;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `DICTAMEN_REGULATORIO_BCRP_SHA256_${new Date().toISOString().slice(0,10)}.txt`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-
-            if (typeof window.confetti === 'function') {
-                try {
-                    window.confetti({
-                        particleCount: 30,
-                        spread: 50,
-                        origin: { y: 0.5 },
-                        colors: ['#E2B357', '#10B981', '#38BDF8']
-                    });
-                } catch(e) {}
-            }
-        }
-
-        // 4. Filtrado Dinámico de Bitácora Forense
-        function filtrarBitacora() {
-            const txt = (document.getElementById('searchInputAudit')?.value || '').toLowerCase().trim();
-            const tipo = document.getElementById('filterEventAudit')?.value || 'TODOS';
-            const entidad = document.getElementById('filterEntityAudit')?.value || 'TODAS';
-            const estado = document.getElementById('filtroAuditoriaEstado')?.value || 'TODOS';
-            
-            const filas = document.querySelectorAll('#tableBodyAudit tr.audit-row');
-            let visibles = 0;
-            
-            filas.forEach(f => {
-                const fTipo = f.getAttribute('data-tipo') || '';
-                const fEntidad = f.getAttribute('data-entidad') || '';
-                const fEstado = f.getAttribute('data-estado') || '';
-                const fTexto = f.textContent.toLowerCase();
-                
-                const cumpleTexto = !txt || fTexto.includes(txt);
-                const cumpleTipo = tipo === 'TODOS' || fTipo === tipo;
-                const cumpleEntidad = entidad === 'TODAS' || fEntidad.toLowerCase().includes(entidad.toLowerCase());
-                const cumpleEstado = estado === 'TODOS' || fEstado === estado;
-                
-                if (cumpleTexto && cumpleTipo && cumpleEntidad && cumpleEstado) {
-                    f.style.display = '';
-                    visibles++;
-                } else {
-                    f.style.display = 'none';
-                }
-            });
-            
-            const counter = document.getElementById('auditTotalCounter');
-            if (counter) {
-                counter.innerHTML = `${visibles} eventos filtrados &bull; Cadena 100% Íntegra`;
-            }
-        }
-        
-        document.getElementById('searchInputAudit')?.addEventListener('input', filtrarBitacora);
-        document.getElementById('filterEventAudit')?.addEventListener('change', filtrarBitacora);
-        document.getElementById('filterEntityAudit')?.addEventListener('change', filtrarBitacora);
-        document.getElementById('filtroAuditoriaEstado')?.addEventListener('change', filtrarBitacora);
-        
-        document.getElementById('btnResetFiltrosAuditoria')?.addEventListener('click', () => {
-            if (document.getElementById('searchInputAudit')) document.getElementById('searchInputAudit').value = '';
-            if (document.getElementById('filterEventAudit')) document.getElementById('filterEventAudit').value = 'TODOS';
-            if (document.getElementById('filterEntityAudit')) document.getElementById('filterEntityAudit').value = 'TODAS';
-            if (document.getElementById('filtroAuditoriaEstado')) document.getElementById('filtroAuditoriaEstado').value = 'TODOS';
-            filtrarBitacora();
-        });
-    </script>
 </body>
 </html>

@@ -23,7 +23,8 @@ jobs:
 
       - name: Compile and Run Tests
         working-directory: 03_BACKEND_SPRINGBOOT
-        run: mvn clean test -B
+        # Docker del runner exige API 1.40 para Testcontainers.
+        run: mvn clean test -B -Dapi.version=1.40
 
   security-sast-and-audit:
     name: SAST Security Scan & Dependency Audit

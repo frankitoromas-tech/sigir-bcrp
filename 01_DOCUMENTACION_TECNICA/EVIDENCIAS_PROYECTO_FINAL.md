@@ -86,3 +86,13 @@ El [PR #12](https://github.com/frankitoromas-tech/sigir-bcrp/pull/12) declara 51
 | La disponibilidad en Actuator es estimada con registros del escenario de demo. | El umbral interno del 99,90 % se aplica al indicador estimado a partir de incidentes abiertos. | [Cálculo en el código base](../03_BACKEND_SPRINGBOOT/src/main/java/pe/gob/bcrp/sigir/monitoring/CceSwitchHealthIndicator.java). |
 
 Las observaciones corresponden a la ejecución en el laboratorio y a la revisión del código del equipo.
+
+## Verificación complementaria del 12 de diciembre
+
+La suite `mvn -B -f 03_BACKEND_SPRINGBOOT/pom.xml -Dapi.version=1.40 clean verify` aprobó 82 pruebas. Incluye la migración de solicitudes en PostgreSQL 15 y H2, la resolución administrativa, la bitácora y el contrato JSON del historial. Los resultados de la revisión anterior se conservan arriba con su fecha y versión.
+
+Las capturas provienen del frontend servido con Nginx y el backend ejecutado con una base H2 temporal. Se registraron tres incidentes sintéticos y se comprobó que la API de auditoría conservaba el cambio de estado de uno de ellos. Los indicadores de pantalla corresponden al escenario de ensayo. [Consola](anexos/capturas/SIGIR_BCRP_Consola_Incidentes.png) · [Bitácora](anexos/capturas/SIGIR_BCRP_Bitacora_Auditoria.png)
+
+En Chromium y Nginx se verificó el recorrido de la cuenta, desde la solicitud hasta el acceso tras la aprobación, y la aparición de la decisión en auditoría. El inspector mostró cambios reales del ticket. Se descargaron el TXT de la bitácora y un archivo SFT generado por la API con su pie SHA-256.
+
+En un contenedor PostgreSQL 15 nuevo se aplicó el esquema de negocio y se cargaron los datos semilla. Al arrancar la aplicación, Flyway aplicó V1 a V4, creó las tres tablas de cuentas, solicitudes y auditoría y el indicador de salud confirmó PostgreSQL en estado `UP`.

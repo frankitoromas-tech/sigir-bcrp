@@ -5,9 +5,12 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import pe.gob.bcrp.sigir.domain.entity.EntidadFinanciera;
 import pe.gob.bcrp.sigir.service.EntidadFinancieraService;
+import pe.gob.bcrp.sigir.service.audit.AuditActor;
 import pe.gob.bcrp.sigir.web.dto.EntidadSaludDTO;
 
 import java.util.List;
@@ -43,7 +46,22 @@ public class EntidadFinancieraController {
 
     @PostMapping
     @Operation(summary = "Registrar una nueva entidad financiera en el sistema")
-    public ResponseEntity<EntidadFinanciera> crear(@Valid @RequestBody EntidadFinanciera entidad) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(entidadService.guardar(entidad));
+    public ResponseEntity<EntidadFinanciera> crear(
+            @Valid @RequestBody EntidadFinanciera entidad, Authentication authentication) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(entidadService.guardar(entidad, auditActor(authentication)));
+    }
+
+    private AuditActor auditActor(Authentication authentication) {
+        if (authentication == null || authentication.getName() == null || authentication.getName().isBlank()) {
+            throw new AccessDeniedException("Authenticated user required.");
+        }
+        String role = authentication.getAuthorities().stream()
+                .map(authority -> authority.getAuthority())
+                .filter(authority -> authority.startsWith("ROLE_"))
+                .map(authority -> authority.substring("ROLE_".length()))
+                .findFirst()
+                .orElse(null);
+        return new AuditActor(authentication.getName(), role);
     }
 }

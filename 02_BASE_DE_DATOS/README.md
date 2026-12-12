@@ -8,12 +8,13 @@ Scripts DDL y de inicialización del modelo de datos para el proyecto **SIGIR - 
 
 | Tabla | Propósito y Descripción | Restricciones de Integridad |
 | :--- | :--- | :--- |
-| `entidades_financieras` | Catálogo oficial de entidades reguladas (BCP, BBVA, Interbank, etc.). | `PRIMARY KEY (id)`, `UNIQUE (codigo_bancario)`. |
+| `entidades_financieras` | Catálogo oficial de entidades reguladas (BCP, BBVA, Interbank, etc.). | `PRIMARY KEY (id)`, `UNIQUE (codigo_bcrp)`. |
 | `incidentes` | Registro formal de contingencias y tickets normativos. | `PRIMARY KEY (id)`, `UNIQUE (codigo_ticket)`, `FK (entidad_id)`. |
-| `telemetria_pings` | Serie temporal de respuestas HTTP y latencias de sondeo. | `PRIMARY KEY (id)`, `FK (entidad_id)`, `INDEX (fecha_hora)`. |
 | `historial_estados` | Bitácora inmutable de transiciones de ciclo de vida del ticket. | `PRIMARY KEY (id)`, `FK (incidente_id)`, **Inmutable (Append-Only)**. |
-| `reportes_sft` | Metadata de lotes normativos generados y sellados con SHA-256. | `PRIMARY KEY (id)`, `UNIQUE (codigo_reporte)`. |
-| `usuarios_ad` | Cuentas de usuario mapeadas contra Directorio Activo con RBAC. | `PRIMARY KEY (id)`, `UNIQUE (username)`. |
+| `reportes_regulatorios_bcrp` | Metadata de lotes normativos generados y sellados con SHA-256. | `PRIMARY KEY (id)`, `UNIQUE (codigo_reporte)`. |
+| `usuarios_app` | Cuentas locales del prototipo con contraseña BCrypt, rol, estado activo y cambio de contraseña inicial. | `PRIMARY KEY (id)`, correo normalizado único, rol restringido. |
+| `solicitudes_usuarios` | Altas pendientes de aprobación administrativa. | Correo normalizado único. La decisión elimina la solicitud y conserva el evento. |
+| `audit_events` | Eventos de autenticación y cambios de negocio originados por SIGIR. | Sin clave foránea de actor; índices por fecha, actor y tipo; append-only en PostgreSQL. |
 
 ---
 
@@ -50,6 +51,12 @@ WHERE estado IN ('REGISTRADO', 'EN_EVALUACION', 'EN_MITIGACION');
 ---
 
 ## 🚀 4. Ejecución y Carga de Datos
+
+### Cuentas locales y migración incremental
+
+Flyway aplica las migraciones V1 a V4 cuando inicias el backend. V1 crea `usuarios_app`, V2 crea `audit_events`, V3 aplica el disparador de auditoría en PostgreSQL y V4 crea `solicitudes_usuarios`. La solicitud conserva un hash BCrypt hasta que ADMIN decide. La aprobación y el registro del evento se guardan en la misma transacción. La bitácora guarda IP de origen para los eventos de acceso y solicitud previstos por la aplicación. Para actualizar una base existente, usa el [procedimiento de respaldo](../01_DOCUMENTACION_TECNICA/PLAN_MANTENIMIENTO_Y_BACKUPS.md) y la [guía de migración](../05_DESPLIEGUE_Y_SCRIPTS/README.md#migración-de-cuentas-en-una-base-existente).
+
+Los siguientes comandos sirven para preparar una base nueva de demostración; no son el procedimiento para actualizar una base persistente:
 
 ```bash
 # Crear base de datos
