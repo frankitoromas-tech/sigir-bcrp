@@ -64,7 +64,7 @@ La migración Flyway añadirá `audit_events` con:
 
 Añadir índices para fecha, actor y tipo de evento. No crear una clave foránea al usuario: la bitácora debe conservar el identificador histórico aunque una cuenta deje de existir.
 
-La base PostgreSQL rechazará `UPDATE` y `DELETE` sobre `audit_events` mediante un trigger. La migración de tabla e índices será portable para que la prueba de Flyway existente con H2 en modo PostgreSQL siga funcionando; el trigger se instalará desde una ubicación de migraciones específica para PostgreSQL. Esto proporciona protección append-only frente a la aplicación, no inmutabilidad frente a administradores con privilegios para alterar el esquema o eliminar datos.
+La base PostgreSQL rechazará `UPDATE` y `DELETE` sobre `audit_events` mediante un trigger. La migración de tabla e índices será portable para que la prueba de Flyway existente con H2 en modo PostgreSQL siga funcionando; el trigger se instalará desde `db/vendor/postgresql`, fuera de la raíz recursiva de migraciones comunes, para que H2 no intente ejecutarlo. La configuración PostgreSQL cargará `classpath:db/migration` y `classpath:db/vendor/postgresql`; los perfiles H2 cargarán solo `classpath:db/migration`. Esto proporciona protección append-only frente a la aplicación, no inmutabilidad frente a administradores con privilegios para alterar el esquema o eliminar datos.
 
 ## Privacidad y retención
 
@@ -82,8 +82,8 @@ Añadir `GET /api/v1/auditoria`, limitado a `ADMIN` y `AUDITOR`, con paginación
 ## Migración
 
 - Crear `V2__create_audit_events.sql` en `db/migration` con tabla e índices portables.
-- Crear la migración PostgreSQL específica `V3__audit_events_append_only.sql` bajo `db/migration/postgresql` para instalar el trigger que rechaza `UPDATE` y `DELETE`.
-- Configurar Flyway con `classpath:db/migration` y `classpath:db/migration/{vendor}`; H2 ejecuta la tabla portable y PostgreSQL ejecuta además la migración del trigger.
+- Crear la migración PostgreSQL específica `V3__audit_events_append_only.sql` bajo `db/vendor/postgresql` para instalar el trigger que rechaza `UPDATE` y `DELETE`.
+- Configurar Flyway para que PostgreSQL cargue `classpath:db/migration` y `classpath:db/vendor/postgresql`; los perfiles H2 cargan solo `classpath:db/migration`.
 - Validar V2 y la preservación de tablas existentes con la prueba H2; validar el trigger con una prueba de integración PostgreSQL aislada, sin ejecutar migraciones contra la base persistente de SIGIR.
 - No eliminar, truncar ni reescribir tablas existentes.
 - Mantener alineado el esquema de referencia SQL y la documentación de base de datos.
