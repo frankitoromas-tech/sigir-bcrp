@@ -1,6 +1,6 @@
 # SIGIR: bitácora persistente de accesos y cambios
 
-**Estado:** Diseño aprobado por secciones; pendiente de revisión final del usuario
+**Estado:** Diseño aprobado; migraciones ajustadas para H2 y PostgreSQL
 **Fecha:** 2026-12-11
 
 ## Contexto
@@ -23,9 +23,9 @@ El diseño cubre los eventos originados por SIGIR. No pretende detectar cambios 
 
 - `LOGIN_SUCCESS`, `LOGIN_FAILURE` y `LOGOUT`.
 - `PASSWORD_CHANGED` y `USER_CREATED`.
-- `INCIDENT_CREATED`, `INCIDENT_AUTO_CREATED` y `INCIDENT_STATUS_CHANGED`.
+- `INCIDENT_CREATED`, `INCIDENT_AUTO_CREATED`, `INCIDENT_CATEGORY_CREATED` y `INCIDENT_STATUS_CHANGED`.
 - `ENTITY_CREATED` y `SFT_REPORT_GENERATED`.
-- Creación interna de una categoría de incidente, si ocurre durante una operación de SIGIR.
+- Registrar `INCIDENT_CATEGORY_CREATED` solo cuando el flujo automático cree internamente una categoría de incidente.
 
 Las operaciones automáticas de telemetría que crean incidentes se atribuyen a `SISTEMA_TELEMETRIA_DAEMON`. Las autenticaciones fallidas conservan el correo normalizado intentado, aunque no corresponda a una cuenta existente.
 
@@ -37,7 +37,7 @@ Las operaciones automáticas de telemetría que crean incidentes se atribuyen a 
 
 ## Arquitectura
 
-1. Añadir una tabla PostgreSQL `audit_events` y un `AuditEventService` para persistir eventos estructurados.
+1. Añadir una tabla `audit_events` con migración portable para H2 y PostgreSQL, y un `AuditEventService` para persistir eventos estructurados. Aplicar el trigger append-only en una migración PostgreSQL específica.
 2. Invocar la auditoría explícitamente desde los puntos de escritura existentes, con actor, acción, resultado y recurso conocidos. Mantener `historial_estados` como historial específico de transiciones de incidentes.
 3. En las mutaciones de negocio, guardar el evento en la misma transacción que el cambio: si la auditoría falla, la operación completa se revierte.
 4. Registrar intentos de login en una transacción independiente, también cuando las credenciales sean incorrectas. Si no se puede persistir la auditoría, no se crea una sesión y la API devuelve un error de servidor sin revelar detalles de autenticación.
@@ -64,7 +64,7 @@ La migración Flyway añadirá `audit_events` con:
 
 Añadir índices para fecha, actor y tipo de evento. No crear una clave foránea al usuario: la bitácora debe conservar el identificador histórico aunque una cuenta deje de existir.
 
-La base rechazará `UPDATE` y `DELETE` sobre `audit_events` mediante un trigger. Esto proporciona protección append-only frente a la aplicación, no inmutabilidad frente a administradores con privilegios para alterar el esquema o eliminar datos.
+La base PostgreSQL rechazará `UPDATE` y `DELETE` sobre `audit_events` mediante un trigger. La migración de tabla e índices será portable para que la prueba de Flyway existente con H2 en modo PostgreSQL siga funcionando; el trigger se instalará desde una ubicación de migraciones específica para PostgreSQL. Esto proporciona protección append-only frente a la aplicación, no inmutabilidad frente a administradores con privilegios para alterar el esquema o eliminar datos.
 
 ## Privacidad y retención
 
@@ -81,7 +81,10 @@ Añadir `GET /api/v1/auditoria`, limitado a `ADMIN` y `AUDITOR`, con paginación
 
 ## Migración
 
-- Crear una migración Flyway incremental `V2` para la tabla, índices y trigger append-only.
+- Crear `V2__create_audit_events.sql` en `db/migration` con tabla e índices portables.
+- Crear la migración PostgreSQL específica `V3__audit_events_append_only.sql` bajo `db/migration/postgresql` para instalar el trigger que rechaza `UPDATE` y `DELETE`.
+- Configurar Flyway con `classpath:db/migration` y `classpath:db/migration/{vendor}`; H2 ejecuta la tabla portable y PostgreSQL ejecuta además la migración del trigger.
+- Validar V2 y la preservación de tablas existentes con la prueba H2; validar el trigger con una prueba de integración PostgreSQL aislada, sin ejecutar migraciones contra la base persistente de SIGIR.
 - No eliminar, truncar ni reescribir tablas existentes.
 - Mantener alineado el esquema de referencia SQL y la documentación de base de datos.
 - No aplicar la migración ni desplegarla automáticamente como parte de la implementación sin revisar el estado de la base persistente.
@@ -95,6 +98,7 @@ Añadir `GET /api/v1/auditoria`, limitado a `ADMIN` y `AUDITOR`, con paginación
 - Verificar que logout invalide la sesión aun si falla la auditoría.
 - Verificar autorización de consulta para `ADMIN`/`AUDITOR` y rechazo para otros roles.
 - Verificar paginación, filtros, orden, trigger append-only y ausencia de datos de ejemplo en respuestas reales.
+- Verificar con PostgreSQL que el trigger rechaza `UPDATE` y `DELETE`; H2 solo valida las migraciones portables.
 - Probar en navegador carga, filtros, estados vacíos y errores del backend en la vista de auditoría.
 
 ## Riesgos y límites
