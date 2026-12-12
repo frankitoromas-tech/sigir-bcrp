@@ -1,68 +1,73 @@
-# 🐳 05_DESPLIEGUE_Y_SCRIPTS — Orquestación con Docker Compose
+# SIGIR-BCRP. Guía de despliegue local
 
-Infraestructura de contenedores para despliegue automatizado, reproducible y aislado del ecosistema **SIGIR - BCRP**.
+**Proyecto Final, Semana 18**
 
----
+El entorno Docker Compose usa datos semilla para la exposición del Curso Integrador I. El taller se ejecutó con Java 17, Spring Boot 3.3.3, Nginx, PostgreSQL 15 y Prometheus 2.53.0. Los registros de la ejecución y sus observaciones se conservan en el [anexo de evidencias](../01_DOCUMENTACION_TECNICA/EVIDENCIAS_PROYECTO_FINAL.md).
 
-## 🏗️ 1. Arquitectura de Servicios Orquestados
+## Arquitectura del entorno
 
-El archivo [`docker-compose.yml`](docker-compose.yml) orquesta 3 servicios interconectados a través de una red bridge interna (`sigir_network`):
+| Servicio de Compose | Contenedor | Función | Puerto de host predeterminado |
+| --- | --- | --- | --- |
+| `postgres-bcrp` | `sigir-postgres` | PostgreSQL 15, esquema y datos semilla montados desde `02_BASE_DE_DATOS` | 5432, ligado a loopback |
+| `sigir-backend` | `sigir-api` | API Java 17 y endpoints Actuator | 8080 |
+| `sigir-frontend` | `sigir-ui` | Consola web y proxy inverso de Nginx para `/api/` y `/actuator/` | 8081 |
+| `sigir-prometheus` | `sigir-prometheus` | Recolección de métricas y evaluación de reglas | 9090 |
+| `sigir-maintenance-cron` | `sigir-maintenance-cron` | Sondeo de salud, respaldo y mantenimiento de PostgreSQL | Sin puerto publicado |
 
-```mermaid
-flowchart LR
-    CLIENT["🌐 Navegador Web / Cliente NOC"]
-    
-    subgraph DOCKER_COMPOSE ["🐳 Docker Compose Network (sigir_network)"]
-        NGINX["frontend_noc<br/>(Nginx Alpine :80)"]
-        API["backend_api<br/>(Spring Boot 3 JDK 17 :8080)"]
-        DB[("postgres_db<br/>(PostgreSQL 15 :5432)")]
-    end
+`pgdata_incident` conserva los datos. `sigir_backend_logs` comparte los registros de la API con mantenimiento. `prometheus_data` conserva las series de Prometheus. El esquema y los datos semilla se cargan durante la inicialización de un volumen PostgreSQL nuevo. [Configuración de Compose](docker-compose.yml)
 
-    CLIENT -->|HTTP :80| NGINX
-    CLIENT -->|REST API :8080| API
-    NGINX -.->|Proxy Reverso / SPA| API
-    API -->|JDBC Connection Pool| DB
+## Construcción y arranque
+
+El equipo de exposición necesita Docker Engine con Compose v2. Para ejecutar la suite Maven fuera de los contenedores, utilizar JDK 17 y Maven. Trabajar en un equipo aislado o en una VM conectada a una red privada de laboratorio. El archivo de Compose publica los puertos 8080, 8081 y 9090 en las interfaces del host. Seleccionar un entorno protegido de conexiones externas y definir credenciales locales en `.env`. El archivo `.env`, los logs y los respaldos generados se excluyen de Git.
+
+Ejecutar desde la raíz del repositorio.
+
+```bash
+mvn -B -f 03_BACKEND_SPRINGBOOT/pom.xml clean verify
+cd 05_DESPLIEGUE_Y_SCRIPTS
+test -f .env || cp .env.example .env
 ```
 
-1. **`postgres_db` (PostgreSQL 15 Alpine):**
-   * Persistencia en volumen nombrado `postgres_data`.
-   * Inicialización automática con `01_SCHEMA_DDL_POSTGRESQL.sql` y `02_SEED_DATA_INICIAL.sql`.
-   * Puerto expuesto: `5432` (restringido a loopback por seguridad).
-2. **`backend_api` (Java 17 / Spring Boot 3.2.3):**
-   * Construcción multi-stage en [`Dockerfile_Backend`](Dockerfile_Backend).
-   * Verificación de salud (`healthcheck`) contra endpoint de Actuator.
-   * Dependencia condicionada: Espera que `postgres_db` esté saludable (`service_healthy`).
-   * Puerto expuesto: `8080`.
-3. **`frontend_noc` (Nginx Alpine):**
-   * Servidor web estático ultraliviano configurado en [`Dockerfile_Frontend`](Dockerfile_Frontend).
-   * Puerto expuesto: `80`.
+Ajustar `.env` antes de arrancar. `POSTGRES_PASSWORD` debe ser propio del entorno. Configurar `SIGIR_TELEMETRIA_HABILITADA=false` durante una demostración sin conexiones a los endpoints del catálogo. La simulación de frontend permite mostrar escenarios previamente definidos con la consola, y el modo conectado se comprueba por separado con la API local.
 
----
-
-## 🚀 2. Comandos de Despliegue en 1 Paso
-
-### Iniciar todos los servicios en segundo plano:
 ```bash
-docker compose up -d --build
-```
-
-### Verificar estado y salud de los contenedores:
-```bash
+docker compose config --quiet
+docker compose up -d --build --wait
 docker compose ps
 ```
 
-### Consultar logs en tiempo real:
+El [Dockerfile de backend](Dockerfile_Backend) resuelve dependencias con Maven 3.9.9, empaqueta el JAR y lo ejecuta con JRE 17 bajo un usuario sin privilegios. La etapa de empaquetado de Docker omite los tests, por lo que la corrida `mvn clean verify` es la evidencia del nivel de pruebas. El backend espera el healthcheck de PostgreSQL. Nginx y Prometheus esperan el del backend.
+
+## Comprobación y cierre
+
+Ejecutar con los puertos predeterminados desde `05_DESPLIEGUE_Y_SCRIPTS`.
+
 ```bash
-docker compose logs -f backend_api
+curl -fsS -o /dev/null -w 'Consola HTTP %{http_code}\n' http://127.0.0.1:8081/login.html
+curl -fsS http://127.0.0.1:8081/actuator/health
+curl -fsS http://127.0.0.1:9090/-/ready
+docker compose exec -T postgres-bcrp sh -c 'pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+docker compose exec -T sigir-maintenance-cron crontab -l
 ```
 
-### Detener los servicios preservando los datos:
+Para sustentar la demo, verificar la consola y comprobar el modo conectado con un perfil de demostración autorizado. Revisar el objetivo de Prometheus `sigir-bcrp-backend` y la hora del último scrape. Registrar commit, fecha y zona horaria, perfil, estado de los servicios y las incidencias observadas. Si falla un paso, consultar `docker compose logs --tail 50 sigir-backend` y verificar que PostgreSQL esté saludable, que coincidan las variables de entorno y que los puertos estén libres.
+
 ```bash
 docker compose down
 ```
 
-### Detener y purgar volúmenes (limpieza total):
-```bash
-docker compose down -v
-```
+El cierre conserva los volúmenes de datos y el directorio local de respaldos. Consultar el [plan de mantenimiento y recuperación](../01_DOCUMENTACION_TECNICA/PLAN_MANTENIMIENTO_Y_BACKUPS.md) antes de sustituir una base o reinicializar sus volúmenes.
 
+## Evidencia del taller de despliegue
+
+El ensayo de diciembre acreditó cinco contenedores iniciados, PostgreSQL con cinco registros del catálogo de demostración, `/actuator/health` accesible por Nginx y el objetivo de Prometheus operativo. Se verificaron un `pg_dump`, su suma de comprobación y `VACUUM ANALYZE` en ese entorno. [Registro del ensayo](https://github.com/frankitoromas-tech/sigir-bcrp/issues/2#issuecomment-7430465440)
+
+| Observación | Ajuste documentado | Evidencia |
+| --- | --- | --- |
+| La imagen Maven requerida dificultaba reproducir la construcción en el entorno del taller. | Alinear la imagen base a Maven 3.9.9 con Temurin 17 en Alpine. | [Dockerfile](Dockerfile_Backend) |
+| El usuario sin privilegios del backend necesitaba escribir en el directorio de logs. | Crear el directorio con el propietario de ejecución y usar un volumen compartido de logs. | [Dockerfile](Dockerfile_Backend) y [Compose](docker-compose.yml) |
+| La exposición necesitaba una sola entrada para consola, API y salud. | Configurar Nginx para servir el frontend y reenviar las rutas al backend. | [Configuración Nginx](nginx.conf) |
+
+El 11 de diciembre se repitió el arranque en una red interna de Docker. El ensayo verificó el HTTP 200 de Nginx, salud `UP` de Actuator, recolección activa de Prometheus y carga de las tres tareas del crontab. En este ensayo se ajustó el healthcheck de la consola de `localhost` a `127.0.0.1` para consultar la dirección IPv4 de Nginx dentro del contenedor. [Evidencias del arranque](../01_DOCUMENTACION_TECNICA/EVIDENCIAS_PROYECTO_FINAL.md#arranque-del-entorno-de-demostración)
+
+Los planes de la entrega detallan [monitoreo](../01_DOCUMENTACION_TECNICA/PLAN_MONITOREO_Y_OBSERVABILIDAD.md) y [mantenimiento](../01_DOCUMENTACION_TECNICA/PLAN_MANTENIMIENTO_Y_BACKUPS.md).
