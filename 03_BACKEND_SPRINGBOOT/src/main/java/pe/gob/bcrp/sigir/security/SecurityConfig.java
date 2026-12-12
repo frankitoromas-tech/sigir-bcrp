@@ -1,126 +1,116 @@
 package pe.gob.bcrp.sigir.security;
 
-import org.springframework.beans.factory.annotation.Value;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
-import org.springframework.security.config.Customizer;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.ldap.authentication.ad.ActiveDirectoryLdapAuthenticationProvider;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.cors.CorsConfigurationSource;
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-
-import java.util.Arrays;
-import java.util.List;
+import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import pe.gob.bcrp.sigir.domain.enums.RolUsuario;
 
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    @Value("${spring.ldap.urls:${ldap.urls:ldap://localhost:389}}")
-    private String ldapUrl;
-
-    @Value("${spring.ldap.domain:${ldap.domain:bcrp.local}}")
-    private String ldapDomain;
-
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        HttpSessionCsrfTokenRepository csrfRepository = new HttpSessionCsrfTokenRepository();
+        csrfRepository.setHeaderName("X-CSRF-TOKEN");
+        HttpSessionSecurityContextRepository contextRepository = new HttpSessionSecurityContextRepository();
+
         http
-            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-            .csrf(AbstractHttpConfigurer::disable)
-            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .csrf(csrf -> csrf
+                .csrfTokenRepository(csrfRepository)
+                .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
+            .securityContext(context -> context
+                .securityContextRepository(contextRepository)
+                .requireExplicitSave(true))
+            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
+            .addFilterAfter(new PasswordChangeRequiredFilter(), AnonymousAuthenticationFilter.class)
+            .httpBasic(basic -> basic.disable())
+            .formLogin(form -> form.disable())
+            .logout(logout -> logout.disable())
+            .exceptionHandling(exceptions -> exceptions
+                .authenticationEntryPoint((request, response, ex) ->
+                    response.sendError(HttpServletResponse.SC_UNAUTHORIZED))
+                .accessDeniedHandler((request, response, ex) ->
+                    response.sendError(HttpServletResponse.SC_FORBIDDEN)))
             .authorizeHttpRequests(auth -> auth
-                // Endpoints públicos: Documentación Swagger, estado de salud y recursos estáticos
-                .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers(
                     "/v3/api-docs/**",
                     "/swagger-ui/**",
                     "/swagger-ui.html",
                     "/actuator/**",
-                    "/api/v1/auth/**",
+                    "/api/v1/auth/csrf",
+                    "/api/v1/auth/login",
                     "/api/v1/telemetria/**"
                 ).permitAll()
-                // Operaciones de consulta y monitoreo
+                .requestMatchers(HttpMethod.POST, "/api/v1/auth/registration-requests").permitAll()
+                .requestMatchers("/api/v1/auth/**").authenticated()
+                .requestMatchers("/api/v1/admin/users", "/api/v1/admin/users/**")
+                    .hasRole(RolUsuario.ADMIN.name())
+                .requestMatchers(HttpMethod.GET, "/api/v1/auditoria")
+                    .hasAnyRole(RolUsuario.ADMIN.name(), RolUsuario.AUDITOR.name())
+                .requestMatchers(HttpMethod.POST, "/api/v1/entidades/**")
+                    .hasAnyRole(RolUsuario.ADMIN.name(), RolUsuario.SUPERVISOR.name())
+                .requestMatchers(HttpMethod.GET, "/api/v1/entidades/**")
+                    .hasAnyRole(RolUsuario.ADMIN.name(), RolUsuario.SUPERVISOR.name(),
+                            RolUsuario.OPERADOR.name(), RolUsuario.AUDITOR.name())
+                .requestMatchers(HttpMethod.HEAD, "/api/v1/entidades/**")
+                    .hasAnyRole(RolUsuario.ADMIN.name(), RolUsuario.SUPERVISOR.name(),
+                            RolUsuario.OPERADOR.name(), RolUsuario.AUDITOR.name())
+                .requestMatchers(HttpMethod.POST, "/api/v1/incidentes/**")
+                    .hasAnyRole(RolUsuario.ADMIN.name(), RolUsuario.SUPERVISOR.name(), RolUsuario.OPERADOR.name())
+                .requestMatchers(HttpMethod.PATCH, "/api/v1/incidentes/**")
+                    .hasAnyRole(RolUsuario.ADMIN.name(), RolUsuario.SUPERVISOR.name(), RolUsuario.OPERADOR.name())
+                .requestMatchers(HttpMethod.GET, "/api/v1/incidentes/**")
+                    .hasAnyRole(RolUsuario.ADMIN.name(), RolUsuario.SUPERVISOR.name(),
+                            RolUsuario.OPERADOR.name(), RolUsuario.AUDITOR.name())
+                .requestMatchers(HttpMethod.HEAD, "/api/v1/incidentes/**")
+                    .hasAnyRole(RolUsuario.ADMIN.name(), RolUsuario.SUPERVISOR.name(),
+                            RolUsuario.OPERADOR.name(), RolUsuario.AUDITOR.name())
+                .requestMatchers(HttpMethod.GET, "/api/v1/reportes/**")
+                    .hasAnyRole(RolUsuario.ADMIN.name(), RolUsuario.SUPERVISOR.name(),
+                            RolUsuario.OPERADOR.name(), RolUsuario.AUDITOR.name())
+                .requestMatchers(HttpMethod.HEAD, "/api/v1/reportes/**")
+                    .hasAnyRole(RolUsuario.ADMIN.name(), RolUsuario.SUPERVISOR.name(),
+                            RolUsuario.OPERADOR.name(), RolUsuario.AUDITOR.name())
+                .requestMatchers(HttpMethod.POST, "/api/v1/reportes/generar-sft")
+                    .hasAnyRole(RolUsuario.ADMIN.name(), RolUsuario.SUPERVISOR.name(),
+                            RolUsuario.OPERADOR.name(), RolUsuario.AUDITOR.name())
                 .requestMatchers("/api/v1/entidades/**", "/api/v1/incidentes/**", "/api/v1/reportes/**")
-                .hasAnyRole("OPERADOR", "SUPERVISOR", "ADMIN")
-                .anyRequest().authenticated()
-            )
-            .httpBasic(Customizer.withDefaults());
+                    .denyAll()
+                .requestMatchers("/api/v1/**").denyAll()
+                .anyRequest().authenticated());
 
         return http.build();
     }
 
-    /**
-     * Proveedor de Autenticación integrado con Active Directory (LDAP corporativo).
-     * Mantiene un solo login institucional.
-     */
     @Bean
-    public AuthenticationManager authenticationManager(UserDetailsService userDetailsService, PasswordEncoder passwordEncoder) {
-        try {
-            ActiveDirectoryLdapAuthenticationProvider adProvider =
-                    new ActiveDirectoryLdapAuthenticationProvider(ldapDomain, ldapUrl);
-            adProvider.setConvertSubErrorCodesToExceptions(true);
-            adProvider.setUseAuthenticationRequestCredentials(true);
-            return new ProviderManager(List.of(adProvider));
-        } catch (Exception ex) {
-            // Fallback en memoria si el controlador de dominio no está presente en entorno local
-            return new ProviderManager(List.of());
-        }
-    }
-
-    /**
-     * Usuarios de respaldo corporativos para pruebas locales sin requerir Active Directory real.
-     */
-    @Bean
-    public UserDetailsService userDetailsService(PasswordEncoder passwordEncoder) {
-        UserDetails operador = User.builder()
-                .username("operador.noc")
-                .password(passwordEncoder.encode("Bcrp2026!"))
-                .roles("OPERADOR")
-                .build();
-
-        UserDetails supervisor = User.builder()
-                .username("supervisor.bcrp")
-                .password(passwordEncoder.encode("Bcrp2026!"))
-                .roles("SUPERVISOR", "OPERADOR")
-                .build();
-
-        UserDetails admin = User.builder()
-                .username("admin.ti")
-                .password(passwordEncoder.encode("Bcrp2026!"))
-                .roles("ADMIN", "SUPERVISOR", "OPERADOR")
-                .build();
-
-        return new InMemoryUserDetailsManager(operador, supervisor, admin);
+    public AuthenticationManager authenticationManager(
+            UserDetailsService userDetailsService, PasswordEncoder passwordEncoder) {
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
+        provider.setUserDetailsService(userDetailsService);
+        provider.setPasswordEncoder(passwordEncoder);
+        return new ProviderManager(provider);
     }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
-    }
-
-    @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
-        CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("*"));
-        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "X-Requested-With"));
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", configuration);
-        return source;
     }
 }

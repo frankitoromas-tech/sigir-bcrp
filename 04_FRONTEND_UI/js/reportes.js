@@ -4,8 +4,7 @@
    Autor: Frank Emiliano Vargas Huamán | Curso Integrador I (UTP)
    ========================================================================== */
 
-const BASE = 'http://localhost:8080/api/v1';
-const AUTH = 'Basic ' + btoa('operador.noc:Bcrp2026!');
+const BASE = '/api/v1';
 
 const MOCK = [
   { idEntidad: 1, codigoBcrp: '002', nombreEntidad: 'Banco de Crédito (BCP)', totalIncidentes: 2, incidentesCriticos: 2, mttrMinutos: 95.5, mttdMinutos: 1.0, minutosIndisponibles: 191, uptimePct: 99.56 },
@@ -31,8 +30,7 @@ async function getJSON(path) {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 800);
   try {
-    const r = await fetch(BASE + path + qp(), { 
-      headers: { Authorization: AUTH },
+    const r = await ApiClient.request(path + qp(), {
       signal: controller.signal 
     });
     clearTimeout(timeoutId);
@@ -511,7 +509,7 @@ function setupChartHoverTooltip(canvas) {
 }
 
 /**
- * Registro Canónico de Eventos Regulatorios Oficiales (Circular BCRP N° 0014-2023)
+ * Eventos ilustrativos del escenario de prueba
  */
 const EVENTOS_REGULATORIOS = [
   {
@@ -645,7 +643,7 @@ function renderEventosRegulatorios() {
         <td style="font-family:'JetBrains Mono'; font-weight:600; text-align:right;">${ev.tiempoSolucion.toFixed(1)} min</td>
         <td style="text-align:center;">${statusBadge}</td>
         <td>
-          <span style="font-family:'JetBrains Mono'; font-size:0.68rem; color:#E2B357; background:rgba(226,179,87,0.1); padding:2px 6px; border-radius:4px;" title="Hash SHA-256 verificado: ${ev.hashCert}">
+          <span style="font-family:'JetBrains Mono'; font-size:0.68rem; color:#E2B357; background:rgba(226,179,87,0.1); padding:2px 6px; border-radius:4px;" title="Valor de ejemplo: ${ev.hashCert}">
             ${ev.hashCert}…
           </span>
         </td>
@@ -1195,115 +1193,89 @@ window.addEventListener('resize', () => {
 });
 
 document.getElementById('btnSFT')?.addEventListener('click', async () => {
+  const preview = document.getElementById('sftPreview');
+  const hash = document.getElementById('sftHash');
+  const download = document.getElementById('btnDL');
   const ent = document.getElementById('fEntidad')?.value;
-  let url = BASE + '/reportes/generar-sft';
-  const query = qp();
-  if (query) {
-    url += query;
-    if (ent) url += `&idEntidad=${ent}`;
-  } else if (ent) {
-    url += `?idEntidad=${ent}`;
-  }
+  const params = new URLSearchParams(qp());
+  if (ent) params.set('idEntidad', ent);
+  const url = '/reportes/generar-sft' + (params.size ? '?' + params : '');
 
+  lastSFT = '';
+  download.disabled = true;
+  hash.textContent = '';
+  preview.textContent = 'Generando reporte…';
   try {
-    const r = await fetch(url, { method: 'POST', headers: { Authorization: AUTH } });
-    if (r.ok) {
-      const j = await r.json();
-      lastSFT = j.contenidoPlano;
-      lastHash = j.hashSha256;
-      lastName = j.nombreArchivo || 'SFT_BCRP_PAGOS.txt';
-    } else {
-      throw new Error('Fallback local');
-    }
-  } catch (e) {
-    // Generación matemática real en modo simulación
-    const pad = (n) => String(n).padStart(2, '0');
-    const ahora = new Date();
-    const timestampNorm = `${ahora.getFullYear()}${pad(ahora.getMonth() + 1)}${pad(ahora.getDate())}-${pad(ahora.getHours())}${pad(ahora.getMinutes())}${pad(ahora.getSeconds())}`;
-    const numEnvio = `SFT-BCRP-${timestampNorm}`;
-    const entFilter = document.getElementById('fEntidad')?.value;
-    const view = entFilter ? MOCK.filter(r => String(r.idEntidad) === entFilter) : MOCK.filter(r => r.totalIncidentes > 0);
-
-    // Formato oficial normativo BCRP: HEADER 01 | DETALLE 02 | FOOTER 03
-    let raw = `HEADER|${numEnvio}|${timestampNorm}|${view.length}\n`;
-    view.forEach((r, idx) => {
-      raw += `DETALLE|INC-20261003-${10001 + idx}|${r.codigoBcrp}|${r.nombreEntidad}|DISP_SERV|CRITICA|20261003-093000|20261003-110500|AUTOMATICO|SWITCH_PAGOS\n`;
-    });
-
-    // Calcular hash SHA-256 criptográfico con Web Crypto API defensivo (64 caracteres hex)
-    const hash = await calcularSha256(raw);
-    raw += `FOOTER|${hash}`;
-
-    lastSFT = raw;
-    lastHash = hash;
-    lastName = `SFT_BCRP_PAGOS_${timestampNorm}.txt`;
+    const response = await ApiClient.request(url, { method: 'POST' });
+    if (!response.ok) throw new Error('Reporte no disponible');
+    const report = await response.json();
+    if (!report.contenidoPlano) throw new Error('Reporte vacío');
+    lastSFT = report.contenidoPlano;
+    lastHash = report.hashSha256;
+    lastName = report.nombreArchivo || 'SIGIR_BCRP_SFT.txt';
+    preview.textContent = lastSFT;
+    hash.textContent = lastHash;
+    download.disabled = false;
+  } catch {
+    preview.textContent = 'No se pudo generar el reporte. Verifica la conexión e inténtalo de nuevo.';
   }
-
-  document.getElementById('sftPreview').innerText = lastSFT;
-  document.getElementById('sftHash').innerText = lastHash;
 });
 
 document.getElementById('btnDL')?.addEventListener('click', () => {
-  if (!lastSFT) {
-    alert('Primero genere el archivo SFT haciendo clic en "Generar SFT con filtros".');
-    return;
-  }
+  if (!lastSFT) return;
   const blob = new Blob([lastSFT], { type: 'text/plain;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = lastName;
-  a.click();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = lastName;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
 });
 
 document.getElementById('btnHist')?.addEventListener('click', async () => {
+  const tbody = document.getElementById('tbodyHist');
+  const showStatus = (message) => {
+    const row = document.createElement('tr');
+    const cell = document.createElement('td');
+    cell.colSpan = 6;
+    cell.textContent = message;
+    row.append(cell);
+    tbody.replaceChildren(row);
+  };
+
+  showStatus('Cargando reportes…');
   try {
-    const r = await fetch(BASE + '/reportes', { headers: { Authorization: AUTH } });
-    if (r.ok) {
-      const list = await r.json();
-      const rawList = list.map(x => {
-        const idSafe = parseInt(x.idReporte ?? x.id, 10) || 0;
-        const numEnvioSafe = escapeHTML(x.numeroEnvio);
-        const nombreArchivoSafe = escapeHTML(x.nombreArchivo);
-        const totalRegSafe = parseInt(x.totalRegistros, 10) || 0;
-        const hashRaw = String(x.hashSha256 || '');
-        const hashDisplay = escapeHTML(hashRaw.slice(0, 16));
-        return `
-        <tr>
-          <td>${idSafe}</td>
-          <td class="ticket-mono">${numEnvioSafe}</td>
-          <td>${nombreArchivoSafe}</td>
-          <td>${totalRegSafe}</td>
-          <td style="font-family:var(--font-mono);font-size:.7rem;color:#38BDF8">${hashDisplay}…</td>
-          <td><button class="btn-action-table" onclick="window.open('${BASE}/reportes/${idSafe}/descargar-txt')">TXT</button></td>
-        </tr>
-      `}).join('');
+    const response = await ApiClient.request('/reportes');
+    if (!response.ok) throw new Error('Historial no disponible');
+    const reports = await response.json();
+    if (reports.length === 0) {
+      showStatus('Todavía no hay reportes.');
       return;
     }
-    throw new Error('Fallback');
-  } catch (e) {
-    // Historial simulado para demostración sin backend activo
-    const mockHist = [
-      { idReporte: 1, numeroEnvio: 'SFT-BCRP-20260901-0800', nombreArchivo: 'SFT_BCRP_PAGOS_20260901.txt', totalRegistros: 3, hashSha256: '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08' },
-      { idReporte: 2, numeroEnvio: 'SFT-BCRP-20260915-1830', nombreArchivo: 'SFT_BCRP_PAGOS_20260915.txt', totalRegistros: 2, hashSha256: '5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8' },
-      { idReporte: 3, numeroEnvio: 'SFT-BCRP-20261001-0900', nombreArchivo: 'SFT_BCRP_PAGOS_20261001.txt', totalRegistros: 4, hashSha256: '4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a' }
-    ];
-    const rawMock = mockHist.map(x => {
-      const idSafe = parseInt(x.idReporte, 10) || 0;
-      const numEnvioSafe = escapeHTML(x.numeroEnvio);
-      const nombreArchivoSafe = escapeHTML(x.nombreArchivo);
-      const totalRegSafe = parseInt(x.totalRegistros, 10) || 0;
-      const hashRaw = String(x.hashSha256 || '');
-      const hashDisplay = escapeHTML(hashRaw.slice(0, 16));
-      return `
-      <tr>
-        <td>${idSafe}</td>
-        <td class="ticket-mono">${numEnvioSafe}</td>
-        <td>${nombreArchivoSafe}</td>
-        <td>${totalRegSafe}</td>
-        <td style="font-family:var(--font-mono);font-size:.7rem;color:#38BDF8">${hashDisplay}…</td>
-        <td><button class="btn-action-table" data-filename="${nombreArchivoSafe}" onclick="alert('Descargando archivo oficial firmado SHA-256: ' + this.getAttribute('data-filename'))">TXT</button></td>
-      </tr>
-    `}).join('');
+    const rows = document.createDocumentFragment();
+    for (const report of reports) {
+      const row = document.createElement('tr');
+      const id = Number(report.idReporte);
+      for (const value of [id, report.numeroEnvio, report.nombreArchivo, report.totalRegistros,
+        String(report.hashSha256 || '').slice(0, 16)]) {
+        const cell = document.createElement('td');
+        cell.textContent = value;
+        row.append(cell);
+      }
+      const cell = document.createElement('td');
+      if (Number.isSafeInteger(id) && id > 0) {
+        const link = document.createElement('a');
+        link.className = 'btn-action-table';
+        link.href = `${BASE}/reportes/${id}/descargar-txt`;
+        link.textContent = 'Descargar TXT';
+        cell.append(link);
+      }
+      row.append(cell);
+      rows.append(row);
+    }
+    tbody.replaceChildren(rows);
+  } catch {
+    showStatus('No se pudo cargar el historial. Inténtalo de nuevo.');
   }
 });
 

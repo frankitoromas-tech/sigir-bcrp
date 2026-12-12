@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -15,12 +16,18 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.http.converter.json.ProblemDetailJacksonMixin;
 import org.springframework.security.web.method.annotation.AuthenticationPrincipalArgumentResolver;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.User;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import pe.gob.bcrp.sigir.domain.entity.HistorialEstado;
+import pe.gob.bcrp.sigir.domain.entity.Incidente;
 import pe.gob.bcrp.sigir.domain.enums.EstadoIncidente;
 import pe.gob.bcrp.sigir.domain.enums.OrigenDeteccion;
 import pe.gob.bcrp.sigir.domain.enums.Severidad;
 import pe.gob.bcrp.sigir.service.IncidenteService;
+import pe.gob.bcrp.sigir.service.audit.AuditActor;
 import pe.gob.bcrp.sigir.web.dto.CambioEstadoDTO;
 import pe.gob.bcrp.sigir.web.dto.IncidenteRegistroDTO;
 import pe.gob.bcrp.sigir.web.dto.IncidenteResponseDTO;
@@ -30,7 +37,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -53,6 +62,13 @@ class IncidenteControllerTest {
 
     @BeforeEach
     void setUp() {
+        org.springframework.security.core.userdetails.UserDetails operator = User.withUsername("operator@example.com")
+                .password("not-used")
+                .roles("OPERADOR")
+                .build();
+        SecurityContextHolder.getContext().setAuthentication(
+                UsernamePasswordAuthenticationToken.authenticated(
+                        operator, null, operator.getAuthorities()));
         objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
         objectMapper.addMixIn(ProblemDetail.class, ProblemDetailJacksonMixin.class);
@@ -83,6 +99,11 @@ class IncidenteControllerTest {
                 .build();
     }
 
+    @AfterEach
+    void clearSecurityContext() {
+        SecurityContextHolder.clearContext();
+    }
+
     @Test
     @DisplayName("GET /api/v1/incidentes/activos - Debe retornar HTTP 200 OK con el listado de incidentes activos")
     void testListarIncidentesActivos() throws Exception {
@@ -110,7 +131,8 @@ class IncidenteControllerTest {
                 .impactoEstimadoUsuarios(1500)
                 .build();
 
-        when(incidenteService.registrarIncidenteManual(any(IncidenteRegistroDTO.class), any(String.class)))
+        when(incidenteService.registrarIncidenteManual(
+                any(IncidenteRegistroDTO.class), any(AuditActor.class)))
                 .thenReturn(incidenteActivoDto);
 
         mockMvc.perform(post("/api/v1/incidentes")
@@ -119,6 +141,9 @@ class IncidenteControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.codigoTicket").value("INC-20260910-10001"))
                 .andExpect(jsonPath("$.severidad").value("CRITICA"));
+        verify(incidenteService).registrarIncidenteManual(
+                any(IncidenteRegistroDTO.class),
+                eq(new AuditActor("operator@example.com", "OPERADOR")));
     }
 
     @Test
@@ -136,7 +161,8 @@ class IncidenteControllerTest {
                 .estadoActual(EstadoIncidente.EN_MITIGACION)
                 .build();
 
-        when(incidenteService.cambiarEstado(eq(100L), any(CambioEstadoDTO.class), any(String.class)))
+        when(incidenteService.cambiarEstado(
+                eq(100L), any(CambioEstadoDTO.class), any(AuditActor.class), anyBoolean()))
                 .thenReturn(actualizadoDto);
 
         mockMvc.perform(patch("/api/v1/incidentes/100/estado")
@@ -145,6 +171,33 @@ class IncidenteControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.idIncidente").value(100))
                 .andExpect(jsonPath("$.estadoActual").value("EN_MITIGACION"));
+        verify(incidenteService).cambiarEstado(
+                eq(100L),
+                any(CambioEstadoDTO.class),
+                eq(new AuditActor("operator@example.com", "OPERADOR")),
+                eq(false));
+    }
+
+    @Test
+    void trazabilidadDevuelveLosCamposDelHistorialSinElIncidenteAsociado() throws Exception {
+        LocalDateTime fechaTransicion = LocalDateTime.of(2026, 12, 12, 0, 30);
+        HistorialEstado cambio = new HistorialEstado(
+                8L, Incidente.builder().idIncidente(100L).build(), null, "REGISTRADO",
+                fechaTransicion, "operator@example.test", "Registro inicial de ensayo");
+        when(incidenteService.obtenerTrazabilidad(100L)).thenReturn(List.of(cambio));
+
+        mockMvc.perform(get("/api/v1/incidentes/100/trazabilidad").accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(content().json("""
+                        [{
+                          "idHistorial": 8,
+                          "estadoAnterior": null,
+                          "estadoNuevo": "REGISTRADO",
+                          "fechaTransicion": %s,
+                          "usuarioResponsable": "operator@example.test",
+                          "comentarioTecnico": "Registro inicial de ensayo"
+                        }]
+                        """.formatted(objectMapper.writeValueAsString(fechaTransicion)), true));
     }
 
     @Test

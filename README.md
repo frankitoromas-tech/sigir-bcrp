@@ -29,6 +29,8 @@ Docente: Ing. Yony Zamata Condori.
 
 La consola web consume una API REST con Spring Boot 3.3.3 y Java 17. Los controladores reciben las solicitudes, los servicios aplican las reglas de negocio y los repositorios Spring Data JPA acceden a PostgreSQL 15. PostgreSQL registra el historial de cambios de estado y un disparador restringe su modificación. El exportador genera un reporte de demostración y calcula un resumen SHA-256 de su contenido.
 
+La autenticación usa cuentas en PostgreSQL, sesiones de servidor y protección CSRF. En la pantalla de acceso, cualquier persona puede solicitar una cuenta. Un administrador verifica la identidad, elige el rol y aprueba o rechaza la solicitud desde **Usuarios**. La bitácora registra autenticaciones, decisiones de alta y cambios de negocio originados por la API. [Guía de cuentas y despliegue](05_DESPLIEGUE_Y_SCRIPTS/README.md#autenticación-local-primer-administrador-y-cuentas)
+
 ```mermaid
 flowchart LR
     UI["Consola web"] --> Nginx

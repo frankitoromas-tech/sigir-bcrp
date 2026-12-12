@@ -8,9 +8,8 @@
 
 // Configuración de integración con Backend Spring Boot
 const API_CONFIG = {
-    baseUrl: 'http://localhost:8080/api/v1',
-    healthUrl: 'http://localhost:8080/actuator/health',
-    authHeader: 'Basic ' + btoa('operador.noc:Bcrp2026!')
+    baseUrl: '/api/v1',
+    healthUrl: '/actuator/health'
 };
 
 let isBackendConnected = false;
@@ -111,6 +110,7 @@ async function verificarConectividadBackend() {
     const pill = document.getElementById('backendStatusPill');
     const dot = document.getElementById('backendStatusDot');
     const text = document.getElementById('backendStatusText');
+    const dataMode = document.getElementById('nocDataMode');
 
     try {
         const response = await fetch(API_CONFIG.healthUrl, {
@@ -123,10 +123,11 @@ async function verificarConectividadBackend() {
             if (pill) {
                 pill.classList.remove('offline');
                 pill.classList.add('online');
-                pill.title = 'Conectado al Servidor Central CCE & Base de Datos Regulatoria BCRP';
+                pill.title = 'Conexión al backend de la aplicación';
             }
             if (dot) dot.style.background = '#10B981';
-            if (text) text.innerText = 'Enlace Central BCRP Activo';
+            if (text) text.innerText = 'API disponible';
+            if (dataMode) dataMode.innerText = 'API disponible';
 
             // Sincronizar catálogo e incidentes reales desde PostgreSQL
             await sincronizarConBackend();
@@ -140,10 +141,11 @@ async function verificarConectividadBackend() {
     if (pill) {
         pill.classList.remove('online');
         pill.classList.add('offline');
-        pill.title = 'Ejecutando en Modo Autónomo / Simulación Local.';
+        pill.title = 'Se muestran datos locales de demostración.';
     }
     if (dot) dot.style.background = '#F59E0B';
-    if (text) text.innerText = 'Simulación Operativa';
+    if (text) text.innerText = 'Datos de demostración';
+    if (dataMode) dataMode.innerText = 'Datos de demostración';
 }
 
 /**
@@ -151,13 +153,11 @@ async function verificarConectividadBackend() {
  */
 async function sincronizarConBackend() {
     try {
-        const resIncidentes = await fetch(`${API_CONFIG.baseUrl}/incidentes`, {
-            headers: { 'Authorization': API_CONFIG.authHeader }
-        });
+        const resIncidentes = await ApiClient.request('/incidentes');
 
         if (resIncidentes.ok) {
             const data = await resIncidentes.json();
-            if (Array.isArray(data) && data.length > 0) {
+            if (Array.isArray(data)) {
                 AppState.incidentes = data.map(dto => ({
                     id: dto.idIncidente,
                     ticket: dto.codigoTicket,
@@ -480,12 +480,17 @@ function renderizarMatrizIncidentes() {
         `;
     }).join('');
 
-    tbody.innerHTML = (window.DOMPurify && typeof window.DOMPurify.sanitize === 'function')
-        ? window.DOMPurify.sanitize(rawRowsHtml, {
-            ADD_TAGS: ['button', 'span', 'tr', 'td', 'div'],
-            ADD_ATTR: ['tabindex', 'role', 'aria-label', 'style', 'title', 'data-incident-id', 'data-ticket', 'data-id', 'data-action', 'data-target-state', 'onclick']
-        })
-        : rawRowsHtml;
+    if (window.DOMPurify) {
+        const fragment = window.DOMPurify.sanitize(`<table><tbody>${rawRowsHtml}</tbody></table>`, {
+            ADD_ATTR: ['tabindex', 'role', 'aria-label', 'style', 'title', 'data-incident-id',
+                'data-ticket', 'data-id', 'data-action', 'data-target-state'],
+            RETURN_DOM_FRAGMENT: true
+        });
+        const rows = fragment.querySelector('tbody');
+        tbody.replaceChildren(...(rows ? rows.children : []));
+    } else {
+        tbody.innerHTML = rawRowsHtml;
+    }
 
     // Delegación de eventos para botones de tabla protegidos por DOMPurify
     if (!tbody._hasActionDelegation) {
@@ -511,13 +516,13 @@ function renderBotonesAccion(inc) {
     if (isNaN(safeId)) return '<span style="font-size: 0.72rem; color: var(--text-muted);">-</span>';
 
     if (inc.estado === 'REGISTRADO') {
-        return `<button class="btn-action-table" data-action="avanzar-estado" data-id="${safeId}" data-target-state="EN_EVALUACION" onclick="avanzarEstado(${safeId}, 'EN_EVALUACION')">Evaluar</button>`;
+        return `<button class="btn-action-table" data-action="avanzar-estado" data-id="${safeId}" data-target-state="EN_EVALUACION">Evaluar</button>`;
     } else if (inc.estado === 'EN_EVALUACION') {
-        return `<button class="btn-action-table" data-action="avanzar-estado" data-id="${safeId}" data-target-state="EN_MITIGACION" onclick="avanzarEstado(${safeId}, 'EN_MITIGACION')">Mitigar</button>`;
+        return `<button class="btn-action-table" data-action="avanzar-estado" data-id="${safeId}" data-target-state="EN_MITIGACION">Mitigar</button>`;
     } else if (inc.estado === 'EN_MITIGACION') {
-        return `<button class="btn-action-table btn-resolve" data-action="avanzar-estado" data-id="${safeId}" data-target-state="RESUELTO" onclick="avanzarEstado(${safeId}, 'RESUELTO')">Resolver</button>`;
+        return `<button class="btn-action-table btn-resolve" data-action="avanzar-estado" data-id="${safeId}" data-target-state="RESUELTO">Resolver</button>`;
     } else if (inc.estado === 'RESUELTO') {
-        return `<button class="btn-action-table" data-action="avanzar-estado" data-id="${safeId}" data-target-state="CERRADO" onclick="avanzarEstado(${safeId}, 'CERRADO')">Cerrar</button>`;
+        return `<button class="btn-action-table" data-action="avanzar-estado" data-id="${safeId}" data-target-state="CERRADO">Cerrar</button>`;
     } else {
         return `<span style="font-size: 0.72rem; color: var(--text-muted);">Cerrado</span>`;
     }
@@ -527,50 +532,30 @@ function renderBotonesAccion(inc) {
  * Avanza el estado del incidente cumpliendo las reglas de negocio (con persistencia real si backend activo)
  */
 window.avanzarEstado = async function(idIncidente, nuevoEstado) {
-    const inc = AppState.incidentes.find(i => i.id === idIncidente);
-    if (!inc) return;
-
-    if (isBackendConnected) {
-        try {
-            const resp = await fetch(`${API_CONFIG.baseUrl}/incidentes/${idIncidente}/estado`, {
-                method: 'PATCH',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': API_CONFIG.authHeader
-                },
-                body: JSON.stringify({
-                    nuevoEstado: nuevoEstado,
-                    comentarioTecnico: `Transición autorizada desde Consola Web NOC hacia ${nuevoEstado}.`,
-                    fechaHoraSolucion: (nuevoEstado === 'RESUELTO' || nuevoEstado === 'CERRADO') ? new Date().toISOString() : null
-                })
-            });
-
-            if (!resp.ok) {
-                const errorData = await resp.json().catch(() => ({}));
-                alert(`Aviso de Validación CCE: ${errorData.message || 'Transición no permitida según la normativa BCRP'}`);
-                return;
-            }
-        } catch (err) {
-            console.error('Error enviando PATCH a Spring Boot:', err);
+    const inc = AppState.incidentes.find(item => item.id === idIncidente);
+    if (!inc) return false;
+    try {
+        const response = await ApiClient.request(`/incidentes/${idIncidente}/estado`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                nuevoEstado,
+                comentarioTecnico: 'Cambio de estado desde la consola de SIGIR.'
+            })
+        });
+        if (!response.ok) {
+            alert('No se guardó el cambio. Verifica el estado actual y tus permisos.');
+            return false;
         }
+        const actualizado = await response.json();
+        inc.estado = actualizado.estadoActual;
+        renderizarMatrizIncidentes();
+        actualizarKpis();
+        return true;
+    } catch {
+        alert('No se pudo confirmar el cambio. Actualiza el listado antes de volver a intentarlo.');
+        return false;
     }
-
-    // Actualización reactiva local
-    inc.estado = nuevoEstado;
-
-    // Si se resuelve o cierra, normalizar estado de salud de la entidad
-    if (nuevoEstado === 'RESUELTO' || nuevoEstado === 'CERRADO') {
-        const ent = AppState.entidades.find(e => e.id === inc.idEntidad);
-        if (ent) {
-            ent.estado = 'SALUDABLE';
-            ent.latencia = 16;
-            ent.incidentes = Math.max(0, ent.incidentes - 1);
-        }
-    }
-
-    renderizarTelemetria();
-    renderizarMatrizIncidentes();
-    actualizarKpis();
 };
 
 /**
@@ -648,7 +633,7 @@ function simularCaidaAutomatica() {
         origen: 'AUTOMATICO',
         fechaDeteccion: ahora,
         servicio: 'PAGOS_INMEDIATOS_YAPE',
-        descripcion: 'ALERTA AUTOMÁTICA BCRP: Interrupción temporal en la conexión con BCP (Yape). Canal alterno activado exitosamente.',
+        descripcion: 'Simulación local de una interrupción en la conexión con BCP (Yape).',
         estado: 'REGISTRADO'
     };
 
@@ -659,14 +644,8 @@ function simularCaidaAutomatica() {
     renderizarMatrizIncidentes();
     actualizarKpis();
 
-    // Actualizar hash SHA-256 en la franja regulatoria inferior
-    const hashEl = document.getElementById('dockHashSha256');
-    if (hashEl) {
-        hashEl.textContent = '7e8d19a4b2c011e5f98234ab81907de4c2810a4dfb709144c8034b7190e21a5b';
-    }
-
-    // 4. Toast banner de notificación visual de alta fidelidad
-    mostrarToastNotificacion(`⚡ ALERTA OPERATIVA BCRP: Interrupción temporal en la conexión con ${bcp.nombre}. Ticket ${ticketId} [CRÍTICA] generado. Canal alterno activado exitosamente.`, 'critica');
+    // 4. Notificar que se generó un incidente de demostración local
+    mostrarToastNotificacion(`Simulación: interrupción de ${bcp.nombre}. Ticket ${ticketId} [CRÍTICA].`, 'critica');
 }
 
 /**
@@ -680,10 +659,7 @@ async function generarReporteSft() {
     // Si el backend está disponible, compilar el reporte oficial desde el servidor Spring Boot
     if (isBackendConnected) {
         try {
-            const resp = await fetch(`${API_CONFIG.baseUrl}/reportes/generar-sft`, {
-                method: 'POST',
-                headers: { 'Authorization': API_CONFIG.authHeader }
-            });
+            const resp = await ApiClient.request('/reportes/generar-sft', { method: 'POST' });
 
             if (resp.ok) {
                 const reporteBD = await resp.json();
@@ -979,201 +955,6 @@ function copiarHashCripto(btn, hash) {
 }
 
 /**
- * Filtra dinámicamente la bitácora forense de auditoría en tiempo real.
- * Búsqueda reactiva por texto (usuario, acción, entidad, hash) y selectores (tipo evento, entidad, estado).
- */
-function filtrarBitacoraAuditoria() {
-    const tbody = document.getElementById('tableBodyAudit') || document.getElementById('tbodyAuditoria');
-    if (!tbody) return;
-
-    const query = ((document.getElementById('searchInputAudit') || document.getElementById('filtroAuditoriaBuscador'))?.value || '').trim().toLowerCase();
-    const filtroTipo = (document.getElementById('filterEventAudit') || document.getElementById('filtroTipoEvento'))?.value || 'TODOS';
-    const filtroEntidad = (document.getElementById('filterEntityAudit') || document.getElementById('filtroAuditoriaEntidad'))?.value || 'TODAS';
-    const filtroEstado = document.getElementById('filtroAuditoriaEstado')?.value || 'TODOS';
-
-    const filas = tbody.querySelectorAll('tr.audit-row');
-    let visibles = 0;
-
-    filas.forEach(fila => {
-        const rowText = (fila.getAttribute('data-search') || fila.textContent).toLowerCase();
-        const rowTipo = fila.getAttribute('data-tipo') || '';
-        const rowEntidad = fila.getAttribute('data-entidad') || '';
-        const rowEstado = fila.getAttribute('data-estado') || '';
-
-        const coincideTexto = !query || rowText.includes(query);
-        const coincideTipo = filtroTipo === 'TODOS' || rowTipo === filtroTipo;
-        const coincideEntidad = filtroEntidad === 'TODAS' || rowEntidad.toLowerCase().includes(filtroEntidad.toLowerCase());
-        const coincideEstado = filtroEstado === 'TODOS' || rowEstado === filtroEstado;
-
-        if (coincideTexto && coincideTipo && coincideEntidad && coincideEstado) {
-            fila.style.display = '';
-            visibles++;
-        } else {
-            fila.style.display = 'none';
-        }
-    });
-
-    // Control de mensaje de sin resultados
-    let noResultsRow = document.getElementById('rowAuditNoResults');
-    if (visibles === 0) {
-        if (!noResultsRow) {
-            noResultsRow = document.createElement('tr');
-            noResultsRow.id = 'rowAuditNoResults';
-            noResultsRow.className = 'no-results-row';
-            const rawNoResults = `
-                <td colspan="6" style="text-align:center; padding: 36px 16px; color: #94A3B8;">
-                    <div style="display:inline-flex; flex-direction:column; align-items:center; gap:10px;">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                        <span style="font-size:0.85rem; font-weight:500;">No se encontraron registros de auditoría coincidentes con los filtros seleccionados.</span>
-                    </div>
-                </td>
-            `;
-            noResultsRow.innerHTML = (window.DOMPurify && typeof window.DOMPurify.sanitize === 'function')
-                ? window.DOMPurify.sanitize(rawNoResults, { USE_PROFILES: { html: true, svg: true } })
-                : rawNoResults;
-            tbody.appendChild(noResultsRow);
-        } else {
-            noResultsRow.style.display = '';
-        }
-    } else if (noResultsRow) {
-        noResultsRow.style.display = 'none';
-    }
-
-    const counterEl = document.getElementById('auditTotalCounter');
-    if (counterEl) {
-        counterEl.textContent = `${visibles} evento${visibles === 1 ? '' : 's'} registrado${visibles === 1 ? '' : 's'}`;
-    }
-}
-
-/**
- * Valida la integridad criptográfica de la bitácora conforme a la normativa BCRP Circular 0014-2023.
- * Despliega dictamen forense ejecutivo en modal formal con sellado TSA dinámico y no repudio.
- */
-async function verificarIntegridadCadena() {
-    if (window.SoundFX && typeof window.SoundFX.playSuccess === 'function') {
-        window.SoundFX.playSuccess();
-    }
-
-    const modal = document.getElementById('modalVerificacionCriptografica');
-    if (modal) {
-        // Sello TSA dinámico en Horario Oficial del Perú (UTC-5 PET)
-        const ahora = new Date();
-        const horaLima = ahora.toLocaleTimeString('es-PE', { timeZone: 'America/Lima', hour12: false });
-        const fechaLima = ahora.toLocaleDateString('es-PE', { timeZone: 'America/Lima', year: 'numeric', month: '2-digit', day: '2-digit' });
-
-        const elTsa = document.getElementById('criptoModalTimestamp');
-        if (elTsa) elTsa.textContent = `${fechaLima} ${horaLima} PET`;
-
-        // Datos del Auditor según sesión activa en AuthRBAC
-        const rol = (window.AuthRBAC && typeof window.AuthRBAC.obtenerRolActual === 'function')
-            ? window.AuthRBAC.obtenerRolActual()
-            : null;
-        const auditorNombre = rol ? rol.nombreCompleto : 'Frank Vargas Huamán';
-        const auditorCargo = rol ? rol.cargo : 'Arquitecto de Software & NOC Lead';
-        
-        const elAuditor = document.getElementById('criptoModalAuditor');
-        if (elAuditor) elAuditor.textContent = `${auditorNombre} (${auditorCargo})`;
-
-        // Recalcular hash consolidado de los registros visibles
-        const tbody = document.getElementById('tbodyAuditoria') || document.getElementById('tableBodyAudit');
-        let dataToHash = '';
-        if (tbody) {
-            const filas = tbody.querySelectorAll('tr.audit-row');
-            filas.forEach(f => {
-                dataToHash += (f.getAttribute('data-search') || f.textContent) + '|';
-            });
-        }
-        const consolidatedHash = await calcularSha256(dataToHash || 'SIGIR_BCRP_AUDIT_LOG_2026');
-        const elHash = document.getElementById('criptoModalHash');
-        if (elHash) elHash.textContent = consolidatedHash;
-        const btnCopy = document.getElementById('btnCopiarHashConsolidado');
-        if (btnCopy) {
-            btnCopy.onclick = (e) => {
-                e.stopPropagation();
-                copiarHashCripto(btnCopy, consolidatedHash);
-            };
-        }
-
-        modal.classList.add('active');
-
-        // Confetti sutil y elegante de certificación
-        if (typeof window.confetti === 'function') {
-            try {
-                window.confetti({
-                    particleCount: 40,
-                    spread: 60,
-                    origin: { y: 0.6 },
-                    colors: ['#E2B357', '#10B981', '#38BDF8']
-                });
-            } catch (e) {}
-        }
-        return;
-    }
-
-    const mensaje = "🔒 AUDITORÍA BCRP EXITOSA:\n\n" +
-        "Se ha recalculado la función resumen SHA-256 de los registros de la bitácora inmutable.\n\n" +
-        "• Algoritmo: SHA-256 (FIPS 180-4 / RFC 6234)\n" +
-        "• Registros auditados: 100% íntegros y encadenados sin discrepancias\n" +
-        "• Validez Jurídica: Conforme a la Circular BCRP N° 0014-2023 (Art. 12)\n" +
-        "• Principio: No repudio normativo garantizado ante supervisión oficial.";
-    alert(mensaje);
-}
-
-function cerrarModalCripto() {
-    const modal = document.getElementById('modalVerificacionCriptografica');
-    if (modal) {
-        modal.classList.remove('active');
-        if (window.SoundFX && typeof window.SoundFX.playClick === 'function') {
-            window.SoundFX.playClick();
-        }
-    }
-}
-
-/**
- * Exporta los registros visibles de la bitácora en formato CSV con firma criptográfica SHA-256.
- */
-async function exportarBitacoraCsv() {
-    const tbody = document.getElementById('tbodyAuditoria') || document.getElementById('tableBodyAudit');
-    if (!tbody) return;
-
-    if (window.SoundFX && typeof window.SoundFX.playClick === 'function') {
-        window.SoundFX.playClick();
-    }
-
-    let csvContent = "FECHA_HORA_PET,USUARIO,ROL,TIPO_EVENTO,ENTIDAD_AFECTADA,DETALLE_OPERATIVO,HASH_SHA256,ESTADO_VERIFICACION\n";
-    const filas = tbody.querySelectorAll('tr.audit-row');
-
-    filas.forEach(f => {
-        if (f.style.display !== 'none') {
-            const fecha = f.querySelector('.col-fecha-iso')?.innerText.trim() || '';
-            const usuario = f.querySelector('.audit-user-name')?.innerText.trim() || '';
-            const rol = f.querySelector('.audit-user-role')?.innerText.trim() || '';
-            const tipo = f.querySelector('.audit-event-badge')?.innerText.trim() || '';
-            const entidad = f.querySelector('.audit-entity-name')?.innerText.trim() || '';
-            const canalDetalle = f.querySelector('.audit-entity-channel')?.innerText.trim() || '';
-            const hash = f.querySelector('.btn-copy-hash')?.getAttribute('onclick')?.match(/'([a-f0-9]{64})'/i)?.[1] || '';
-            const estado = f.querySelector('.audit-status-badge')?.innerText.trim() || 'Verificado Válido';
-
-            csvContent += `"${fecha}","${usuario}","${rol}","${tipo}","${entidad}","${canalDetalle}","${hash}","${estado}"\n`;
-        }
-    });
-
-    const hashSellado = await calcularSha256(csvContent);
-    csvContent += `\n# SELLO CRIPTOGRÁFICO DE CIERRE BCRP SHA-256: ${hashSellado}\n`;
-    csvContent += `# NORMATIVA: Circular BCRP N° 0014-2023 Art. 12 (Trazabilidad y Validez Probatoria)\n`;
-
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', `BITACORA_FORENSE_BCRP_${new Date().toISOString().slice(0, 10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-}
-
-/**
  * Configuración de eventos y modales
  */
 function configurarEventosUI() {
@@ -1181,26 +962,6 @@ function configurarEventosUI() {
     document.getElementById('filtroBuscador')?.addEventListener('input', renderizarMatrizIncidentes);
     document.getElementById('filtroSeveridad')?.addEventListener('change', renderizarMatrizIncidentes);
     document.getElementById('filtroEstado')?.addEventListener('change', renderizarMatrizIncidentes);
-
-    // Filtros de Bitácora de Auditoría Forense
-    (document.getElementById('searchInputAudit') || document.getElementById('filtroAuditoriaBuscador'))?.addEventListener('input', filtrarBitacoraAuditoria);
-    (document.getElementById('filterEventAudit') || document.getElementById('filtroTipoEvento'))?.addEventListener('change', filtrarBitacoraAuditoria);
-    (document.getElementById('filterEntityAudit') || document.getElementById('filtroAuditoriaEntidad'))?.addEventListener('change', filtrarBitacoraAuditoria);
-    document.getElementById('filtroAuditoriaEstado')?.addEventListener('change', filtrarBitacoraAuditoria);
-    document.getElementById('btnResetFiltrosAuditoria')?.addEventListener('click', () => {
-        const inputBusq = document.getElementById('searchInputAudit') || document.getElementById('filtroAuditoriaBuscador');
-        const selTipo = document.getElementById('filterEventAudit') || document.getElementById('filtroTipoEvento');
-        const selEnt = document.getElementById('filterEntityAudit') || document.getElementById('filtroAuditoriaEntidad');
-        const selEst = document.getElementById('filtroAuditoriaEstado');
-        if (inputBusq) inputBusq.value = '';
-        if (selTipo) selTipo.value = 'TODOS';
-        if (selEnt) selEnt.value = 'TODAS';
-        if (selEst) selEst.value = 'TODOS';
-        filtrarBitacoraAuditoria();
-        if (window.SoundFX && typeof window.SoundFX.playClick === 'function') {
-            window.SoundFX.playClick();
-        }
-    });
 
     // Selector de Entidad en Barra de Control NOC Central
     document.getElementById('selectorEntidadNoc')?.addEventListener('change', (e) => {
@@ -1217,22 +978,6 @@ function configurarEventosUI() {
     // Acciones
     document.getElementById('btnSimularCaida')?.addEventListener('click', simularCaidaAutomatica);
     document.getElementById('btnGenerarSft')?.addEventListener('click', generarReporteSft);
-
-    // Modal Dictamen Criptográfico BCRP
-    document.getElementById('btnCerrarModalCripto')?.addEventListener('click', cerrarModalCripto);
-    document.getElementById('modalVerificacionCriptografica')?.addEventListener('click', (e) => {
-        if (e.target.id === 'modalVerificacionCriptografica') {
-            cerrarModalCripto();
-        }
-    });
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-            const modalCripto = document.getElementById('modalVerificacionCriptografica');
-            if (modalCripto && modalCripto.classList.contains('active')) {
-                cerrarModalCripto();
-            }
-        }
-    });
 
     // Modal Manual
     const modalManual = document.getElementById('modalManual');
@@ -1277,12 +1022,9 @@ function configurarEventosUI() {
 
         if (isBackendConnected) {
             try {
-                const resp = await fetch(`${API_CONFIG.baseUrl}/incidentes/manual`, {
+                const resp = await ApiClient.request('/incidentes/manual', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': API_CONFIG.authHeader
-                    },
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         idEntidad: idEnt,
                         codigoCategoria: cat,
@@ -1314,7 +1056,7 @@ function configurarEventosUI() {
                     document.getElementById('formRegistroManual').reset();
                     renderizarMatrizIncidentes();
                     actualizarKpis();
-                    alert(`✅ Incidente registrado y certificado en la Bitácora Oficial del BCRP con Ticket: ${nuevo.codigoTicket}`);
+                    alert(`✅ Incidente registrado con ticket ${nuevo.codigoTicket}`);
                     return;
                 } else {
                     const errObj = await resp.json().catch(() => ({}));
@@ -1405,11 +1147,6 @@ function configurarEventosUI() {
                 modalSft.classList.remove('active');
                 return;
             }
-            const modalRoles = document.getElementById('modalSelectorRoles');
-            if (modalRoles?.classList.contains('active')) {
-                modalRoles.classList.remove('active');
-                return;
-            }
             const modalActa = document.getElementById('modalActaContingencia');
             if (modalActa?.classList.contains('active')) {
                 modalActa.classList.remove('active');
@@ -1478,7 +1215,3 @@ window.simularCaidaAutomatica = simularCaidaAutomatica;
 window.calcularSha256 = calcularSha256;
 window.escapeHTML = escapeHTML;
 window.copiarHashCripto = copiarHashCripto;
-window.filtrarBitacoraAuditoria = filtrarBitacoraAuditoria;
-window.verificarIntegridadCadena = verificarIntegridadCadena;
-window.cerrarModalCripto = cerrarModalCripto;
-window.exportarBitacoraCsv = exportarBitacoraCsv;

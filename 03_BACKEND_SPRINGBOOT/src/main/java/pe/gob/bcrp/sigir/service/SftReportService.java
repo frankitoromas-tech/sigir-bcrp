@@ -7,15 +7,20 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pe.gob.bcrp.sigir.domain.entity.Incidente;
 import pe.gob.bcrp.sigir.domain.entity.ReporteBCRP;
+import pe.gob.bcrp.sigir.domain.enums.AuditEventOutcome;
+import pe.gob.bcrp.sigir.domain.enums.AuditEventType;
 import pe.gob.bcrp.sigir.monitoring.SigirMetricsService;
 import pe.gob.bcrp.sigir.repository.IncidenteRepository;
 import pe.gob.bcrp.sigir.repository.ReporteBCRPRepository;
+import pe.gob.bcrp.sigir.service.audit.AuditActor;
+import pe.gob.bcrp.sigir.service.audit.AuditEventService;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class SftReportService {
@@ -25,6 +30,7 @@ public class SftReportService {
 
     private final IncidenteRepository incidenteRepository;
     private final ReporteBCRPRepository reporteRepository;
+    private final AuditEventService auditEventService;
     private SigirMetricsService metricsService;
 
     @Autowired(required = false)
@@ -32,20 +38,36 @@ public class SftReportService {
         this.metricsService = metricsService;
     }
 
-    public SftReportService(IncidenteRepository incidenteRepository, ReporteBCRPRepository reporteRepository) {
+    public SftReportService(IncidenteRepository incidenteRepository, ReporteBCRPRepository reporteRepository,
+                            AuditEventService auditEventService) {
         this.incidenteRepository = incidenteRepository;
         this.reporteRepository = reporteRepository;
+        this.auditEventService = auditEventService;
     }
 
     @Transactional
     public ReporteBCRP generarReporteNormativoSFT(String usuarioEjecutor) {
+        return generarReporteNormativoSFT(new AuditActor(usuarioEjecutor, null));
+    }
+
+    @Transactional
+    public ReporteBCRP generarReporteNormativoSFT(AuditActor actor) {
         List<Incidente> cerrados = incidenteRepository.findIncidentesListosParaReporteNormativo();
-        return compilarLote(cerrados, usuarioEjecutor);
+        return compilarLote(cerrados, actor);
     }
 
     /** Variante APF2 con filtros opcionales por rango de fechas e idEntidad (mantiene formato HEADER/DETALLE/FOOTER). */
     @Transactional
     public ReporteBCRP generarReporteNormativoSFTConFiltros(String usuarioEjecutor,
+                                                           java.time.LocalDateTime desde,
+                                                           java.time.LocalDateTime hasta,
+                                                           Long idEntidad) {
+        return generarReporteNormativoSFTConFiltros(
+                new AuditActor(usuarioEjecutor, null), desde, hasta, idEntidad);
+    }
+
+    @Transactional
+    public ReporteBCRP generarReporteNormativoSFTConFiltros(AuditActor actor,
                                                            java.time.LocalDateTime desde,
                                                            java.time.LocalDateTime hasta,
                                                            Long idEntidad) {
@@ -60,10 +82,10 @@ public class SftReportService {
                     .filter(i -> i.getEntidad().getIdEntidad().equals(idEntidad))
                     .toList();
         }
-        return compilarLote(cerrados, usuarioEjecutor);
+        return compilarLote(cerrados, actor);
     }
 
-    private ReporteBCRP compilarLote(List<Incidente> cerrados, String usuarioEjecutor) {
+    private ReporteBCRP compilarLote(List<Incidente> cerrados, AuditActor actor) {
         String timestamp = LocalDateTime.now().format(FORMATO_NORM);
         String numeroEnvio = "SFT-BCRP-" + timestamp;
 
@@ -107,10 +129,18 @@ public class SftReportService {
                 .hashSha256(sha256)
                 .estadoEnvio("PENDIENTE")
                 .contenidoPlano(sb.toString())
-                .usuarioGenerador(usuarioEjecutor)
+                .usuarioGenerador(actor.identifier())
                 .build();
 
         ReporteBCRP guardado = reporteRepository.save(reporte);
+        auditEventService.registrar(
+                AuditEventType.SFT_REPORT_GENERATED,
+                AuditEventOutcome.SUCCESS,
+                actor,
+                "SFT_REPORT",
+                guardado.getNumeroEnvio(),
+                null,
+                Map.of("numeroEnvio", guardado.getNumeroEnvio(), "totalRegistros", guardado.getTotalRegistros()));
         if (metricsService != null) metricsService.registrarReporteSftCompilado();
         log.info("Reporte SFT BCRP compilado exitosamente: {} con Hash SHA-256: {}", numeroEnvio, sha256);
         return guardado;

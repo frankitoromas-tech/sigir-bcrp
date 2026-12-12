@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Cabeceras Meta de Seguridad HTTP / Navegador (AppSec BCRP Standard) -->
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
-    <meta http-equiv="X-Frame-Options" content="DENY">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>SIGIR - BCRP | Centro de Control &amp; Supervisión de Pagos Interbancarios</title>
     <!-- Fuentes Google: Plus Jakarta Sans, Inter y JetBrains Mono -->
@@ -702,11 +701,10 @@
                         <rect x="9" y="26.5" width="18" height="1.5" rx="0.5" fill="#E2B357"/>
                     </svg>
                 </span>
-                <span class="badge-text">BCRP REGULATORIO</span>
             </div>
             <div class="brand-title">
-                <h1>SIGIR - BCRP</h1>
-                <p>Supervisión Switch CCE &bull; ISO 20022</p>
+                <h1>SIGIR</h1>
+                <p>Gestión de incidentes</p>
             </div>
         </div>
 
@@ -716,6 +714,7 @@
                 <svg class="icon-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
                 <span>Consola NOC</span>
             </a>
+            <a href="usuarios.html" class="nav-tab admin-users-nav" hidden>Usuarios</a>
             <a href="infraestructura.html" class="nav-tab">
                 <svg class="icon-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
                 <span>Infraestructura</span>
@@ -764,8 +763,8 @@
             <!-- Dropdown de Sesión de Usuario Unificado -->
             <div class="header-user-dropdown" id="headerUserDropdown">
                 <button class="header-user-trigger" id="btnUserMenuTrigger" type="button" aria-haspopup="true" aria-expanded="false" title="Cuenta de usuario y sesión">
-                    <div class="user-avatar-circle" id="headerUserAvatar">FV</div>
-                    <span class="user-name-compact" id="headerUserName">Frank Vargas</span>
+                    <div class="user-avatar-circle" id="headerUserAvatar">US</div>
+                    <span class="user-name-compact" id="headerUserName">Usuario</span>
                     <svg class="chevron-down-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="6 9 12 15 18 9"></polyline>
                     </svg>
@@ -775,9 +774,9 @@
                     <div class="user-popover-header">
                         <div class="user-popover-avatar" id="popoverUserAvatar">FV</div>
                         <div class="user-popover-info">
-                            <div class="user-popover-name" id="popoverUserName">Frank Vargas Huamán</div>
-                            <div class="user-popover-role" id="popoverUserRole">Arquitecto de Software &amp; NOC Lead</div>
-                            <div class="user-popover-email" id="popoverUserEmail">frank.vargas@bcrp.gob.pe</div>
+                            <div class="user-popover-name" id="popoverUserName">Cuenta autenticada</div>
+                            <div class="user-popover-role" id="popoverUserRole">Sesión activa</div>
+                            <div class="user-popover-email" id="popoverUserEmail"></div>
                         </div>
                     </div>
 
@@ -790,26 +789,19 @@
                                 <span class="status-dot online" id="backendStatusDot"></span>
                                 Estado de Conexión:
                             </span>
-                            <span class="status-indicator-value" id="backendStatusText">Operativo (En Línea)</span>
+                            <span class="status-indicator-value" id="backendStatusText">Comprobando…</span>
                         </div>
                         <div class="status-indicator-row sub">
-                            <span class="status-sub-label">Sede / Red:</span>
-                            <span class="status-sub-val" id="popoverDomainText">Red Central BCRP</span>
+                            <span class="status-sub-label">Origen de sesión:</span>
+                            <span class="status-sub-val" id="popoverDomainText">Mismo origen</span>
                         </div>
                     </div>
 
                     <div class="user-popover-divider"></div>
 
                     <div class="user-popover-actions">
-                        <button type="button" class="user-menu-item" id="btnMenuCambiarRol" onclick="AuthRBAC.abrirModalRoles(); AuthRBAC.cerrarMenuUsuario();">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                                <circle cx="8.5" cy="7" r="4"></circle>
-                                <polyline points="17 11 19 13 23 9"></polyline>
-                            </svg>
-                            <span>Cambiar Perfil Institucional</span>
-                        </button>
-                        <button type="button" class="user-menu-item logout" id="btnMenuCerrarSesion" onclick="AuthRBAC.cerrarSesion()">
+                        <a class="user-menu-item" id="btnMenuUsuarios" href="usuarios.html" role="menuitem" hidden>Usuarios</a>
+                        <button type="button" class="user-menu-item logout" id="btnMenuCerrarSesion" role="menuitem" onclick="AuthRBAC.logout()">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
                                 <polyline points="16 17 21 12 16 7"></polyline>
@@ -834,10 +826,7 @@
             <!-- Marca y Estado Central BCRP -->
             <div class="noc-brand-block">
                 <h2>NOC BCRP</h2>
-                <span class="noc-live-badge">
-                    <span class="status-dot online"></span>
-                    <span>Canal CCE Activo</span>
-                </span>
+                <span class="noc-live-badge" id="nocDataMode">Comprobando datos…</span>
             </div>
 
             <!-- Selector Rápido de Entidad Financiera -->
@@ -1081,23 +1070,20 @@
 
         <!-- ====================================================================
              ARQUITECTURA SANDWICH NOC - BARRA REGULATORIA ANCLADA (BREAD BOTTOM)
-             Normativa BCRP Circular 0014-2023, Hash SHA-256 inmutable & Hora Oficial PET
+             Información de la consola y hora local
              ==================================================================== -->
         <footer class="noc-footer-dock" id="nocFooterDock" role="contentinfo">
             <div class="dock-col dock-col-left">
                 <span class="status-dot online"></span>
-                <span class="dock-norma"><strong>Estándar BCRP Circular N° 0014-2023</strong> &bull; Sistema de Compensación y Liquidación CCE</span>
+                <span class="dock-norma"><strong>SIGIR-BCRP</strong> · Seguimiento de incidentes</span>
             </div>
             <div class="dock-col dock-col-center">
-                <span class="dock-hash-label">HASH ESTADO OPERATIVO (SHA-256):</span>
-                <code class="dock-hash" id="dockHashSha256" title="Hash criptográfico inmutable del estado del switch">b4f7a29e81c0d5e6a392f48107cd8934a5e1289dfb607831d041c2a8f9024bc1</code>
-                <button type="button" class="btn-copy-dock-hash" id="btnCopiarDockHash" title="Copiar hash SHA-256 del estado operativo">
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                </button>
+                <span class="dock-hash-label">Entorno</span>
+                <span>Datos de demostración</span>
             </div>
             <div class="dock-col dock-col-right">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                <span class="dock-clock-label">Hora Oficial BCRP:</span>
+                <span class="dock-clock-label">Hora de Lima</span>
                 <span id="relojPetFooter" class="dock-clock-val">--:--:-- PET (UTC-5)</span>
             </div>
         </footer>
@@ -1421,36 +1407,6 @@
         actualizarRelojPet();
         setInterval(actualizarRelojPet, 1000);
 
-        // Copiar Hash SHA-256 de Estado Operativo al Portapapeles
-        document.addEventListener('DOMContentLoaded', () => {
-            const btnCopy = document.getElementById('btnCopiarDockHash');
-            const codeHash = document.getElementById('dockHashSha256');
-            if (btnCopy && codeHash) {
-                btnCopy.addEventListener('click', async () => {
-                    const hashText = codeHash.textContent.trim();
-                    try {
-                        await navigator.clipboard.writeText(hashText);
-                    } catch (err) {
-                        const ta = document.createElement('textarea');
-                        ta.value = hashText;
-                        document.body.appendChild(ta);
-                        ta.select();
-                        document.execCommand('copy');
-                        document.body.removeChild(ta);
-                    }
-                    if (window.SoundFX && typeof window.SoundFX.playClick === 'function') {
-                        window.SoundFX.playClick();
-                    }
-                    const origSvg = btnCopy.innerHTML;
-                    btnCopy.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>';
-                    btnCopy.style.borderColor = '#10B981';
-                    setTimeout(() => {
-                        btnCopy.innerHTML = origSvg;
-                        btnCopy.style.borderColor = '';
-                    }, 1800);
-                });
-            }
-        });
     </script>
     <!-- Librerías de Vanguardia para Seguridad y Animación -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.9/purify.min.js" integrity="sha512-9+ilAOeXY8qy2bw/h51MmliNNHvdyhTpLIlqDmVpD26z8VjVJsUJtk5rhbDIUvYiD+EpGoAu0xTa7MhZohFQjA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -1458,6 +1414,7 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="js/svg-icons.js"></script>
     <script src="js/sound-fx.js"></script>
+    <script src="js/api-client.js"></script>
     <script src="js/auth-rbac.js"></script>
     <script src="js/network-topology-canvas.js"></script>
     <script src="js/incident-drawer.js"></script>

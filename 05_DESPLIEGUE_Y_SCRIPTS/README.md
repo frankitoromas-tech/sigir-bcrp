@@ -2,23 +2,42 @@
 
 **Proyecto Final, Semana 18**
 
-El entorno Docker Compose usa datos semilla para la exposición del Curso Integrador I. El taller se ejecutó con Java 17, Spring Boot 3.3.3, Nginx, PostgreSQL 15 y Prometheus 2.53.0. Los registros de la ejecución y sus observaciones se conservan en el [anexo de evidencias](../01_DOCUMENTACION_TECNICA/EVIDENCIAS_PROYECTO_FINAL.md).
+El entorno Docker Compose puede cargar datos semilla para la exposición del Curso Integrador I. El taller se ejecutó con Java 17, Spring Boot 3.3.3, Nginx, PostgreSQL 15 y Prometheus 2.53.0. Los registros de la ejecución y sus observaciones se conservan en el [anexo de evidencias](../01_DOCUMENTACION_TECNICA/EVIDENCIAS_PROYECTO_FINAL.md).
 
 ## Arquitectura del entorno
 
 | Servicio de Compose | Contenedor | Función | Puerto de host predeterminado |
 | --- | --- | --- | --- |
 | `postgres-bcrp` | `sigir-postgres` | PostgreSQL 15, esquema y datos semilla montados desde `02_BASE_DE_DATOS` | 5432, ligado a loopback |
-| `sigir-backend` | `sigir-api` | API Java 17 y endpoints Actuator | 8080 |
+| `sigir-backend` | `sigir-api` | API Java 17 y endpoints Actuator | 8080, ligado a loopback |
 | `sigir-frontend` | `sigir-ui` | Consola web y proxy inverso de Nginx para `/api/` y `/actuator/` | 8081 |
 | `sigir-prometheus` | `sigir-prometheus` | Recolección de métricas y evaluación de reglas | 9090 |
 | `sigir-maintenance-cron` | `sigir-maintenance-cron` | Sondeo de salud, respaldo y mantenimiento de PostgreSQL | Sin puerto publicado |
 
 `pgdata_incident` conserva los datos. `sigir_backend_logs` comparte los registros de la API con mantenimiento. `prometheus_data` conserva las series de Prometheus. El esquema y los datos semilla se cargan durante la inicialización de un volumen PostgreSQL nuevo. [Configuración de Compose](docker-compose.yml)
 
+## Autenticación local: primer administrador y cuentas
+
+El prototipo guarda sus propias cuentas y sesiones. En la pantalla de acceso, **Solicitar cuenta** crea una solicitud pendiente. La persona consulta su resultado por el canal acordado con el administrador.
+
+Antes del primer arranque, copia `.env.example` a `.env` y define `POSTGRES_PASSWORD` con una contraseña local no reutilizada. Si la tabla de cuentas está vacía, configura también `SIGIR_BOOTSTRAP_ADMIN_EMAIL` y `SIGIR_BOOTSTRAP_ADMIN_PASSWORD` con los datos elegidos para el primer `ADMIN`. Son valores locales, no los incluyas en Git, imágenes, logs ni capturas. No hay credenciales de administrador predeterminadas en Compose. Si la tabla está vacía y falta cualquiera de las variables de bootstrap, el backend debe detener su inicio con un error de configuración.
+
+Compose entrega las dos variables de bootstrap al backend como valores opcionales vacíos. Tras crear el primer administrador, pueden dejarse en blanco en `.env`: un reinicio con cuentas existentes no vuelve a crear ni restablece al administrador. Compose toma los cambios de `.env` al crear o recrear el contenedor; `docker compose restart` conserva el entorno con el que ya fue creado. Mantener las variables no sirve para cambiar una contraseña existente. Con **Crear usuario**, ADMIN puede entregar una contraseña temporal por un canal seguro. La interfaz la muestra una sola vez. El usuario debe cambiarla en su primer acceso por una contraseña de al menos 12 caracteres. No se guarda ni registra la contraseña temporal en texto plano.
+
+Para atender una solicitud, entra en **Usuarios → Solicitudes pendientes**. Comprueba la identidad por el canal acordado y selecciona el rol al aprobar. La persona conserva la contraseña que escogió. El sistema registra la decisión en la bitácora. La respuesta pública es la misma para solicitudes válidas y correos duplicados. Nginx limita la ruta a 5 solicitudes por minuto por IP, con ráfaga de 3. El backend queda en loopback y detrás del proxy. Desde el backend, la IP registrada es la del par inmediato; detrás de Nginx puede corresponder al propio proxy.
+
+| Rol | Permisos previstos |
+| --- | --- |
+| `ADMIN` | Capacidades operativas y de consulta; listar y crear cuentas. |
+| `SUPERVISOR` | Operaciones completas sobre incidentes, entidades e informes; sin administración de cuentas. |
+| `OPERADOR` | Consultar y crear/mitigar incidentes, consultar/generar informes; no cerrar incidentes ni administrar cuentas. |
+| `AUDITOR` | Consultar entidades, incidentes e historial; generar/exportar informes; sin mutaciones operativas ni administración de cuentas. |
+
+El frontend y la API se comunican en el mismo origen a través de Nginx. Para un ensayo HTTP en loopback define `SIGIR_SESSION_COOKIE_SECURE=false` en el entorno de demo. En HTTPS conserva `true`. La autenticación usa sesión de servidor con cookie `HttpOnly` y `SameSite=Strict`; `Secure` debe habilitarse al usar HTTPS. Las operaciones que cambian estado requieren protección CSRF. El rol autorizado lo determina el backend, no el almacenamiento del navegador. La sesión se invalida al cerrar sesión.
+
 ## Construcción y arranque
 
-El equipo de exposición necesita Docker Engine con Compose v2. Para ejecutar la suite Maven fuera de los contenedores, utilizar JDK 17 y Maven. Trabajar en un equipo aislado o en una VM conectada a una red privada de laboratorio. El archivo de Compose publica los puertos 8080, 8081 y 9090 en las interfaces del host. Seleccionar un entorno protegido de conexiones externas y definir credenciales locales en `.env`. El archivo `.env`, los logs y los respaldos generados se excluyen de Git.
+El equipo de exposición necesita Docker Engine con Compose v2. Para ejecutar la suite Maven fuera de los contenedores, utilizar JDK 17 y Maven. Trabajar en un equipo aislado o en una VM conectada a una red privada de laboratorio. El backend y PostgreSQL se publican en loopback. La consola y Prometheus se publican según el archivo de Compose. Seleccionar un entorno protegido de conexiones externas y definir credenciales locales en `.env`. El archivo `.env`, los logs y los respaldos generados se excluyen de Git.
 
 Ejecutar desde la raíz del repositorio.
 
@@ -28,13 +47,17 @@ cd 05_DESPLIEGUE_Y_SCRIPTS
 test -f .env || cp .env.example .env
 ```
 
-Ajustar `.env` antes de arrancar. `POSTGRES_PASSWORD` debe ser propio del entorno. Configurar `SIGIR_TELEMETRIA_HABILITADA=false` durante una demostración sin conexiones a los endpoints del catálogo. La simulación de frontend permite mostrar escenarios previamente definidos con la consola, y el modo conectado se comprueba por separado con la API local.
+Completa `POSTGRES_PASSWORD` antes de arrancar; Compose rechazará el archivo si sigue vacío. Para una base recién creada, añade también los dos valores de bootstrap indicados arriba. En una instalación ya inicializada puedes mantenerlos vacíos. Configurar `SIGIR_TELEMETRIA_HABILITADA=false` durante una demostración sin conexiones a los endpoints del catálogo. Usa una cuenta de ensayo y prepara un ticket con datos sintéticos para la demostración.
 
 ```bash
 docker compose config --quiet
 docker compose up -d --build --wait
 docker compose ps
 ```
+
+### Migración de cuentas en una base existente
+
+Flyway añade `usuarios_app`, `audit_events` y `solicitudes_usuarios` mediante migraciones versionadas y aditivas; no reemplaza ni trunca las tablas de negocio. Antes del primer arranque del backend con esta versión —que aplica la migración— genera y verifica un respaldo de PostgreSQL siguiendo el [procedimiento de mantenimiento](../01_DOCUMENTACION_TECNICA/PLAN_MANTENIMIENTO_Y_BACKUPS.md): conserva juntos el dump y su checksum, y valida el archivo antes de continuar. No vuelvas a ejecutar el DDL/seed de inicialización sobre una base existente, no elimines el volumen y no uses `docker compose down -v`. Si la migración o la comprobación de salud falla, detén la actualización y conserva la base y el respaldo.
 
 El [Dockerfile de backend](Dockerfile_Backend) resuelve dependencias con Maven 3.9.9, empaqueta el JAR y lo ejecuta con JRE 17 bajo un usuario sin privilegios. La etapa de empaquetado de Docker omite los tests, por lo que la corrida `mvn clean verify` es la evidencia del nivel de pruebas. El backend espera el healthcheck de PostgreSQL. Nginx y Prometheus esperan el del backend.
 

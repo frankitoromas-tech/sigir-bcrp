@@ -5,12 +5,15 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 import pe.gob.bcrp.sigir.domain.entity.ReporteBCRP;
 import pe.gob.bcrp.sigir.service.ReporteAnaliticoService;
 import pe.gob.bcrp.sigir.service.SftReportService;
+import pe.gob.bcrp.sigir.service.audit.AuditActor;
 import pe.gob.bcrp.sigir.web.dto.IndisponibilidadDTO;
 import pe.gob.bcrp.sigir.web.dto.KpiDashboardDTO;
 
@@ -31,19 +34,37 @@ public class ReporteBCRPController {
     }
 
     @PostMapping("/generar-sft")
-    @Operation(summary = "Compilar lote de incidentes cerrados en formato oficial SFT BCRP (.TXT)")
+    @Operation(summary = "Compilar un lote de incidentes cerrados para el prototipo SIGIR (.TXT)")
     public ResponseEntity<ReporteBCRP> generarSft(@AuthenticationPrincipal UserDetails userDetails,
                                                  @RequestParam(required = false) String desde,
                                                  @RequestParam(required = false) String hasta,
                                                  @RequestParam(required = false) Long idEntidad) {
-        String usuario = (userDetails != null) ? userDetails.getUsername() : "supervisor.bcrp";
-        if (desde != null && hasta != null) {
-            java.time.LocalDateTime d = java.time.LocalDateTime.parse(desde);
-            java.time.LocalDateTime h = java.time.LocalDateTime.parse(hasta);
-            return ResponseEntity.ok(reportService.generarReporteNormativoSFTConFiltros(usuario, d, h, idEntidad));
+        AuditActor actor = auditActor(userDetails);
+        if (desde != null || hasta != null || idEntidad != null) {
+            if ((desde == null) != (hasta == null)) {
+                throw new IllegalArgumentException("Indica ambas fechas para filtrar el reporte.");
+            }
+            var inicio = desde == null ? null : java.time.LocalDateTime.parse(desde);
+            var fin = hasta == null ? null : java.time.LocalDateTime.parse(hasta);
+            if (inicio != null && inicio.isAfter(fin)) {
+                throw new IllegalArgumentException("La fecha inicial debe ser anterior o igual a la final.");
+            }
+            return ResponseEntity.ok(reportService.generarReporteNormativoSFTConFiltros(actor, inicio, fin, idEntidad));
         }
-        ReporteBCRP reporte = reportService.generarReporteNormativoSFT(usuario);
-        return ResponseEntity.ok(reporte);
+        return ResponseEntity.ok(reportService.generarReporteNormativoSFT(actor));
+    }
+
+    private AuditActor auditActor(UserDetails userDetails) {
+        if (userDetails == null) {
+            throw new AccessDeniedException("Authenticated user required.");
+        }
+        String role = userDetails.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .filter(authority -> authority.startsWith("ROLE_"))
+                .map(authority -> authority.substring("ROLE_".length()))
+                .findFirst()
+                .orElse(null);
+        return new AuditActor(userDetails.getUsername(), role);
     }
 
     @GetMapping

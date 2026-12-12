@@ -87,7 +87,7 @@ La autorización se aplica en el backend además de ocultar controles en la inte
 - Hacer visibles los roles/estados y proporcionar estados de carga, lista vacía y error; la lista debe reacomodarse a tarjetas en pantallas estrechas y seguir siendo operable con teclado/lector de pantalla.
 - Al entrar con `debe_cambiar_password`, llevar a una pantalla enfocada en el cambio, explicar por qué se requiere y no mostrar navegación operativa hasta completar el cambio.
 - Mantener la identidad visual existente. La mejora UX se limita a login, cambio obligatorio y administración de cuentas; no reorganiza las otras vistas del NOC.
-- No ofrecer registro público ni botones que autentiquen perfiles de demostración.
+- Mantener fuera los botones de perfiles de demostración. El [diseño de solicitudes de cuenta](2026-12-11-public-user-registration-design.md) amplía el comportamiento del portal.
 - Eliminar la presentación del token aleatorio como segundo factor.
 
 ## Migración y despliegue local

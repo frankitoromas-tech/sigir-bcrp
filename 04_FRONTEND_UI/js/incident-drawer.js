@@ -5,7 +5,7 @@
  * Estilo: Linear / Stripe Dashboard / Bloomberg Terminal FinTech
  * 
  * Cumplimiento Normativo:
- * - Circular BCRP N° 0014-2023 (Gestión de Continuidad de Sistemas de Pago)
+ * - Objetivo de tiempo del escenario académico
  * - Límite Máximo de Recuperación (SLA BCRP): 30 minutos (1800 segundos)
  * - Trazabilidad Inmutable & Firma Criptográfica SHA-256 para SFT
  * 
@@ -19,6 +19,7 @@
 
     // Estado interno del inspector lateral
     let activeIncident = null;
+    let timelineVersion = 0;
     let slaTimerInterval = null;
     let elapsedSecondsSession = 0;
     let drawerMounted = false;
@@ -232,10 +233,10 @@
                         <div class="drawer-card-header">
                             <div class="drawer-card-title">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#E2B357" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                                <span>Cronómetro de SLA Regulatorio BCRP</span>
+                                <span>Tiempo desde la detección</span>
                             </div>
-                            <span class="drawer-sla-rule-pill" title="Circular BCRP N° 0014-2023 de Continuidad del Negocio">
-                                Límite: 30:00 min
+                            <span class="drawer-sla-rule-pill" title="Objetivo interno del escenario">
+                                Objetivo 30 min
                             </span>
                         </div>
 
@@ -291,11 +292,11 @@
                         <div class="drawer-card-header">
                             <div class="drawer-card-title">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
-                                <span>Bitácora de Trazabilidad Operativa (Audit Trail)</span>
+                                <span>Historial del incidente</span>
                             </div>
                             <span class="drawer-badge-subtle">5 Etapas Normativas</span>
                         </div>
-                        <div class="drawer-timeline" id="drawerTimeline">
+                        <div class="drawer-timeline" id="drawerTimeline" aria-live="polite">
                             <!-- Inyectado dinámicamente -->
                         </div>
                     </section>
@@ -928,118 +929,55 @@
         return isNaN(d.getTime()) ? new Date() : d;
     }
 
-    /**
-     * Renderiza la Bitácora de Trazabilidad (Timeline) con estados dinámicos
-     */
-    function renderizarTimeline(inc) {
+    async function renderizarTimeline(inc) {
         const cont = document.getElementById('drawerTimeline');
         if (!cont) return;
+        const version = ++timelineVersion;
+        cont.textContent = 'Consultando el historial…';
 
-        const estado = inc.estado || 'REGISTRADO';
-        const fechaDet = parsearFecha(inc.fechaDeteccion);
-
-        // Estructura cronológica de 5 hitos
-        const etapas = [
-            {
-                id: 'DETECCION',
-                titulo: 'Momento de Detección en Switch CCE',
-                actor: inc.origen === 'AUTOMATICO' ? 'Sistema de Monitoreo Central BCRP (Canal CCE)' : 'Operador NOC Central',
-                detalle: inc.origen === 'AUTOMATICO'
-                    ? 'Latencia del endpoint excedió el umbral crítico (HTTP 503). Disparo reactivo de alarma en consola.'
-                    : 'Reporte manual verificado y validado por operador de turno.',
-                tiempoRelativoSeg: 0,
-                activoSi: ['REGISTRADO', 'EN_EVALUACION', 'EN_MITIGACION', 'RESUELTO', 'CERRADO'],
-                completadoSi: ['REGISTRADO', 'EN_EVALUACION', 'EN_MITIGACION', 'RESUELTO', 'CERRADO']
-            },
-            {
-                id: 'ASIGNACION',
-                titulo: 'Radicación & Asignación al NOC',
-                actor: OPERADOR_DEFAULT + ' (NOC Lead)',
-                detalle: 'Ticket incorporado a la matriz de supervisión. Prioridad asignada según severidad normativa.',
-                tiempoRelativoSeg: 45,
-                activoSi: ['REGISTRADO', 'EN_EVALUACION', 'EN_MITIGACION', 'RESUELTO', 'CERRADO'],
-                completadoSi: ['EN_EVALUACION', 'EN_MITIGACION', 'RESUELTO', 'CERRADO']
-            },
-            {
-                id: 'DIAGNOSTICO',
-                titulo: 'Primer Diagnóstico Técnico Forense',
-                actor: OPERADOR_DEFAULT + ' & Especialista de Redes',
-                detalle: `Aislamiento de la traza de error en el servicio ${inc.servicio}. Confirmada causa raíz en pasarela transaccional.`,
-                tiempoRelativoSeg: 195,
-                activoSi: ['EN_EVALUACION', 'EN_MITIGACION', 'RESUELTO', 'CERRADO'],
-                completadoSi: ['EN_MITIGACION', 'RESUELTO', 'CERRADO']
-            },
-            {
-                id: 'MITIGACION',
-                titulo: 'Ejecución de Mitigación & Conmutación CCE',
-                actor: 'Equipo NOC & Administrador de Continuidad CCE',
-                detalle: 'Activado bypass hacia ruta alternativa CCE-CANAL-HOMOLOGADO-ALT. Normalización progresiva del flujo de compensación.',
-                tiempoRelativoSeg: 860,
-                activoSi: ['EN_MITIGACION', 'RESUELTO', 'CERRADO'],
-                completadoSi: ['RESUELTO', 'CERRADO']
-            },
-            {
-                id: 'CIERRE',
-                titulo: 'Certificación de Disponibilidad & Cierre Inmutable',
-                actor: 'Supervisión Regulatoria BCRP',
-                detalle: 'Sondeo de salud transaccional verificado (latencia < 25ms, 0% descartes). Consolidado en bitácora SFT.',
-                tiempoRelativoSeg: 1344,
-                activoSi: ['RESUELTO', 'CERRADO'],
-                completadoSi: ['CERRADO']
+        try {
+            const id = Number(inc.id);
+            if (!Number.isSafeInteger(id) || id <= 0) throw new Error('Incidente sin identificador');
+            const response = await ApiClient.request(`/incidentes/${id}/trazabilidad`);
+            if (!response.ok) throw new Error('Historial no disponible');
+            const cambios = await response.json();
+            if (version !== timelineVersion || activeIncident?.id !== inc.id) return;
+            if (!Array.isArray(cambios)) throw new Error('Formato de historial inválido');
+            if (cambios.length === 0) {
+                cont.textContent = 'Todavía no hay cambios registrados.';
+                return;
             }
-        ];
-
-        cont.innerHTML = safeHTML(etapas.map((etapa, idx) => {
-            const isCompleted = etapa.completadoSi.includes(estado);
-            const isCurrent = !isCompleted && etapa.activoSi.includes(estado);
-            const isPending = !isCompleted && !isCurrent;
-
-            let estadoClase = 'timeline-pending';
-            let badgeTexto = 'Pendiente';
-
-            if (isCompleted) {
-                estadoClase = 'timeline-completed';
-                badgeTexto = 'Completado';
-            } else if (isCurrent) {
-                estadoClase = 'timeline-active';
-                badgeTexto = 'En Curso';
+            const filas = document.createDocumentFragment();
+            for (const cambio of cambios) {
+                const fila = document.createElement('div');
+                fila.className = 'timeline-item timeline-completed';
+                const contenido = document.createElement('div');
+                contenido.className = 'timeline-content';
+                const cabecera = document.createElement('div');
+                cabecera.className = 'timeline-top';
+                const estado = document.createElement('h4');
+                estado.className = 'timeline-title';
+                estado.textContent = String(cambio.estadoNuevo || '').replaceAll('_', ' ');
+                const fecha = document.createElement('span');
+                fecha.className = 'timeline-timestamp';
+                fecha.textContent = String(cambio.fechaTransicion || '').replace('T', ' ').slice(0, 19);
+                cabecera.append(estado, fecha);
+                const actor = document.createElement('p');
+                actor.className = 'timeline-actor';
+                actor.textContent = cambio.usuarioResponsable || 'Responsable no registrado';
+                const comentario = document.createElement('p');
+                comentario.className = 'timeline-detail';
+                comentario.textContent = cambio.comentarioTecnico || '';
+                contenido.append(cabecera, actor, comentario);
+                fila.append(contenido);
+                filas.append(fila);
             }
-
-            // Cálculo de hora del hito
-            const fechaHito = new Date(fechaDet.getTime() + etapa.tiempoRelativoSeg * 1000);
-            const horaHitoStr = fechaHito.toLocaleTimeString('es-PE', { hour12: false, timeZone: 'America/Lima' });
-
-            const tituloSafe = escapeHTML(etapa.titulo);
-            const horaHitoSafe = escapeHTML(`${horaHitoStr} PET`);
-            const actorSafe = escapeHTML(etapa.actor);
-            const badgeTextoSafe = escapeHTML(badgeTexto);
-            const detalleSafe = escapeHTML(etapa.detalle);
-
-            return `
-                <div class="timeline-item ${estadoClase}">
-                    <div class="timeline-rail">
-                        <div class="timeline-dot">
-                            ${isCompleted ? `
-                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                            ` : (isCurrent ? `<span class="timeline-pulse-core"></span>` : '')}
-                        </div>
-                        ${idx < etapas.length - 1 ? `<div class="timeline-line"></div>` : ''}
-                    </div>
-                    <div class="timeline-content">
-                        <div class="timeline-top">
-                            <h4 class="timeline-title">${tituloSafe}</h4>
-                            <span class="timeline-timestamp">${horaHitoSafe}</span>
-                        </div>
-                        <div class="timeline-actor">
-                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                            <span>${actorSafe}</span>
-                            <span class="timeline-status-pill ${estadoClase}">${badgeTextoSafe}</span>
-                        </div>
-                        <p class="timeline-detail">${detalleSafe}</p>
-                    </div>
-                </div>
-            `;
-        }).join(''));
+            cont.replaceChildren(filas);
+        } catch {
+            if (version === timelineVersion && activeIncident?.id === inc.id) {
+                cont.textContent = 'No se pudo consultar el historial.';
+            }
+        }
     }
 
     /**
@@ -1220,31 +1158,17 @@
 
         if (!nuevoEstado) return;
 
-        // Si la función global avanzarEstado está disponible en app.js, invocarla
-        if (typeof window.avanzarEstado === 'function') {
-            await window.avanzarEstado(activeIncident.id, nuevoEstado);
-        } else {
-            // Actualización local reactiva si no existiese
-            activeIncident.estado = nuevoEstado;
-            const appState = getAppState();
-            if (appState && Array.isArray(appState.incidentes)) {
-                const item = appState.incidentes.find(i => i.id === activeIncident.id);
-                if (item) item.estado = nuevoEstado;
-            }
-            if (typeof window.renderizarMatrizIncidentes === 'function') {
-                window.renderizarMatrizIncidentes();
-            }
-            if (typeof window.actualizarKpis === 'function') {
-                window.actualizarKpis();
-            }
-        }
+        if (typeof window.avanzarEstado !== 'function') return;
+        const id = activeIncident.id;
+        const cambioGuardado = await window.avanzarEstado(id, nuevoEstado);
+        if (!cambioGuardado || activeIncident?.id !== id) return;
 
         mostrarNotificacionFeedback(`Estado actualizado a: ${nuevoEstado.replace(/_/g, ' ')}`);
         refrescarDrawer();
     }
 
     /**
-     * Genera y abre el Acta Oficial de Contingencia Regulatoria
+     * Genera un reporte de incidente con los datos disponibles.
      */
     async function abrirActaContingencia() {
         if (!activeIncident) return;
@@ -1254,57 +1178,33 @@
         const hashSpan = document.getElementById('actaHashSha256');
         if (!modal || !pre) return;
 
-        const ahoraStr = new Date().toISOString();
-        const numActa = `ACTA-BCRP-${inc.ticket.replace(/[^A-Za-z0-9]/g, '')}`;
-
-        let contenidoActa = `================================================================================
-BANCO CENTRAL DE RESERVA DEL PERÚ (BCRP)
-SUBGERENCIA DE OPERACIONES MONETARIAS Y ESTABILIDAD FINANCIERA
-ACTA DE CONTINGENCIA Y MITIGACIÓN DE INCIDENTES OPERATIVOS (SFT - CCE)
-================================================================================
-
-EXPEDIENTE REGULATORIO : ${numActa}
-FECHA Y HORA DE EMISIÓN: ${ahoraStr}
-NORMATIVA DE APLICACIÓN : Circular BCRP N° 0014-2023 / Gestión de Continuidad CCE
-
---------------------------------------------------------------------------------
-1. DATOS GENERALES DEL INCIDENTE
---------------------------------------------------------------------------------
-Código de Ticket       : ${inc.ticket}
-Entidad Financiera     : ${inc.entidadNombre} (Código BCRP: 00${inc.idEntidad || 1})
-Canal / Servicio       : ${inc.servicio}
-Categoría Normativa    : ${inc.categoriaNombre} (${inc.categoriaCodigo})
-Severidad Operativa    : ${inc.severidad}
-Origen de Detección    : ${inc.origen}
-Fecha/Hora Detección   : ${inc.fechaDeteccion} PET
-
---------------------------------------------------------------------------------
-2. EVALUACIÓN DEL SLA NORMATIVO BCRP (LÍMITE MÁXIMO: 30 MINUTOS)
---------------------------------------------------------------------------------
-Límite Normativo       : 30 minutos (1800 segundos)
-Estado Actual          : ${inc.estado}
-Diagnóstico SLA        : Cumplimiento conforme bajo estándares de resiliencia operativa.
-Impacto Usuarios / Tx  : Conmutación sin pérdida de fondos ni degradación de saldos.
-
---------------------------------------------------------------------------------
-3. TRAZABILIDAD Y ACCIONES DE MITIGACIÓN EJECUTADAS
---------------------------------------------------------------------------------
-[00:00:00] Detección en switch CCE e incorporación a matriz NOC.
-[00:00:45] Asignación inmediata al equipo de guardia NOC Lead.
-[00:03:15] Aislamiento del canal de mensajería y diagnóstico de interrupción de servicio.
-[00:14:20] Habilitación de canal alterno de contingencia CCE-CANAL-ALTERNO-02.
-[00:22:30] Verificación de estabilidad transaccional (latencia < 25ms, 0% drop).
-
---------------------------------------------------------------------------------
-4. RESPONSABLES DE LA CONTINGENCIA & CERTIFICACIÓN
---------------------------------------------------------------------------------
-Operador NOC Titular   : ${OPERADOR_DEFAULT}
-Rol y Especialidad     : ${ROL_DEFAULT}
-Firma Autorizada       : CONFORME - NOC BCRP SWITCH INTERBANCARIO
-`;
-
-        const sha256 = await calcularSha256(contenidoActa);
-        contenidoActa += `\n--------------------------------------------------------------------------------\nFIRMA DE INTEGRIDAD CRIPTOGRÁFICA SHA-256:\n${sha256}\n================================================================================\n`;
+        const limpiarCampo = (valor) => String(valor ?? '').replace(/\s+/g, ' ').trim() || 'No registrado';
+        const ticketNormalizado = String(inc.ticket ?? '').replace(/[^A-Za-z0-9]/g, '');
+        const numeroReporte = `REP-SIGIR-${ticketNormalizado || 'SIN-TICKET'}`;
+        const contenidoBase = [
+            'REPORTE DE INCIDENTE',
+            'Sistema SIGIR',
+            '='.repeat(78),
+            `Identificador del reporte: ${numeroReporte}`,
+            `Fecha de generación (UTC): ${new Date().toISOString()}`,
+            '',
+            '1. DATOS DEL INCIDENTE',
+            '-'.repeat(78),
+            `Ticket                 : ${limpiarCampo(inc.ticket)}`,
+            `Entidad                : ${limpiarCampo(inc.entidadNombre)}`,
+            `Servicio               : ${limpiarCampo(inc.servicio)}`,
+            `Categoría              : ${limpiarCampo(inc.categoriaNombre)} (${limpiarCampo(inc.categoriaCodigo)})`,
+            `Severidad              : ${limpiarCampo(inc.severidad)}`,
+            `Estado                 : ${limpiarCampo(inc.estado)}`,
+            `Origen de detección    : ${limpiarCampo(inc.origen)}`,
+            `Fecha de detección     : ${limpiarCampo(inc.fechaDeteccion)}`,
+            '',
+            '2. DESCRIPCIÓN',
+            '-'.repeat(78),
+            limpiarCampo(inc.descripcion)
+        ].join('\n');
+        const sha256 = await calcularSha256(contenidoBase);
+        const contenidoActa = `${contenidoBase}\n\nINTEGRIDAD DEL ARCHIVO\nSHA-256 del contenido anterior: ${sha256}\n`;
 
         pre.textContent = contenidoActa;
         if (hashSpan) hashSpan.textContent = sha256;
@@ -1325,7 +1225,7 @@ Firma Autorizada       : CONFORME - NOC BCRP SWITCH INTERBANCARIO
                 const blob = new Blob([contenidoActa], { type: 'text/plain;charset=utf-8' });
                 const a = document.createElement('a');
                 a.href = URL.createObjectURL(blob);
-                a.download = `${numActa}.txt`;
+                a.download = `${numeroReporte}.txt`;
                 a.click();
             };
         }

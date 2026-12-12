@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Usuarios | SIGIR</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .pending-requests-list { margin: 0; padding: 0; list-style: none; }
+
+        .pending-request {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 1rem;
+            align-items: end;
+            padding: 1rem 0;
+            border-top: 1px solid #334155;
+        }
+
+        .pending-request-person {
+            display: grid;
+            gap: .25rem;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .pending-request-person span, .pending-request-person time { color: #CBD5E1; }
+        .pending-request-actions { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+        .pending-request-actions label { min-width: 10rem; max-width: 100%; }
+        .pending-requests-feedback { overflow-wrap: anywhere; }
+
+        .pending-request-dialog {
+            max-width: min(28rem, calc(100vw - 2rem));
+            margin: auto;
+            overflow-wrap: anywhere;
+            color: #F8FAFC;
+        }
+
+        .pending-request-dialog::backdrop { background: rgba(3, 7, 18, .75); }
+
+        @media (max-width: 640px) {
+            .pending-request { grid-template-columns: minmax(0, 1fr); }
+            .pending-request-actions label { flex: 1 0 100%; min-width: 0; }
+        }
+    </style>
+</head>
+<body class="users-page">
+    <header class="users-header">
+        <a href="index.html">SIGIR <span>Administración</span></a>
+        <div class="users-session">
+            <span id="headerUserName" aria-label="Sesión activa"></span>
+            <button type="button" class="user-menu-item logout" onclick="AuthRBAC.logout()">Cerrar sesión</button>
+        </div>
+    </header>
+    <main class="users-main" aria-labelledby="users-title">
+        <div class="users-heading">
+            <div>
+                <h1 id="users-title">Usuarios</h1>
+                <p>Gestiona las solicitudes de acceso y las cuentas registradas.</p>
+            </div>
+            <button id="openCreateUser" class="users-primary-button" type="button" aria-controls="createUserSection" aria-expanded="false">
+                Crear usuario
+            </button>
+        </div>
+
+        <section id="createUserSection" class="users-panel" aria-labelledby="create-title" hidden>
+            <h2 id="create-title">Crear cuenta</h2>
+            <p>La contraseña inicial se mostrará una sola vez después de crear la cuenta.</p>
+            <form id="createUserForm" novalidate>
+                <label for="userName">Nombre completo
+                    <input id="userName" name="nombre" type="text" maxlength="160" autocomplete="name" required
+                        aria-describedby="userNameError">
+                    <span id="userNameError" class="users-field-error"></span>
+                </label>
+                <label for="userEmail">Correo electrónico
+                    <input id="userEmail" name="email" type="email" maxlength="254" autocomplete="email" required
+                        aria-describedby="userEmailError">
+                    <span id="userEmailError" class="users-field-error"></span>
+                </label>
+                <label for="userRole">Rol
+                    <select id="userRole" name="rol" required aria-describedby="userRoleError">
+                        <option value="">Selecciona un rol</option>
+                        <option value="ADMIN">Administrador</option>
+                        <option value="SUPERVISOR">Supervisor</option>
+                        <option value="OPERADOR">Operador</option>
+                        <option value="AUDITOR">Auditor</option>
+                    </select>
+                    <span id="userRoleError" class="users-field-error"></span>
+                </label>
+                <div class="users-form-actions">
+                    <button id="submitCreateUser" class="users-primary-button" type="submit">Crear cuenta</button>
+                    <button id="cancelCreateUser" class="users-secondary-button" type="button">Cancelar</button>
+                </div>
+            </form>
+            <div id="createUserError" class="users-error" role="alert" aria-live="polite"></div>
+        </section>
+
+        <section id="temporaryPasswordPanel" class="users-panel users-temporary-password" aria-labelledby="temporary-title" hidden>
+            <div>
+                <h2 id="temporary-title">Contraseña temporal</h2>
+                <p>Compártela por un canal seguro. El usuario deberá cambiarla al iniciar sesión.</p>
+            </div>
+            <output id="temporaryPassword" class="users-password-output" aria-label="Contraseña temporal" tabindex="0"></output>
+            <div class="users-form-actions">
+                <button id="copyTemporaryPassword" class="users-secondary-button" type="button">Copiar contraseña</button>
+                <button id="dismissTemporaryPassword" class="users-secondary-button" type="button">Cerrar</button>
+            </div>
+            <div id="temporaryPasswordStatus" role="status" aria-live="polite"></div>
+        </section>
+
+        <section class="users-panel" aria-labelledby="pendingRequestsTitle">
+            <h2 id="pendingRequestsTitle" tabindex="-1">Solicitudes pendientes</h2>
+            <p>Comprueba la identidad por el canal institucional antes de asignar un rol.</p>
+            <p id="pendingRequestsStatus" role="status">Cargando solicitudes…</p>
+            <p id="pendingRequestsFeedback" class="pending-requests-feedback" role="status"></p>
+            <button type="button" id="retryPendingRequests" class="users-secondary-button" hidden>Reintentar</button>
+            <ul id="pendingRequestsList" class="pending-requests-list" aria-label="Solicitudes pendientes"></ul>
+        </section>
+
+        <dialog id="rejectRegistrationDialog" class="users-panel pending-request-dialog" aria-labelledby="rejectRegistrationTitle"
+            aria-describedby="rejectRegistrationMessage">
+            <h2 id="rejectRegistrationTitle">Rechazar solicitud</h2>
+            <p id="rejectRegistrationMessage"></p>
+            <form method="dialog">
+                <div class="users-form-actions">
+                    <button type="submit" value="cancel" class="users-secondary-button" autofocus>Cancelar</button>
+                    <button type="submit" value="reject" class="users-primary-button">Rechazar solicitud</button>
+                </div>
+            </form>
+        </dialog>
+
+        <div id="usersStatus" class="users-status" role="status" aria-live="polite">Cargando cuentas…</div>
+        <section class="users-panel" aria-labelledby="list-title">
+            <h2 id="list-title">Cuentas registradas</h2>
+            <div class="users-table-wrap">
+                <table class="users-table">
+                    <thead>
+                        <tr><th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Rol</th><th scope="col">Estado</th></tr>
+                    </thead>
+                    <tbody id="usersTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <script src="js/api-client.js"></script>
+    <script src="js/auth-rbac.js"></script>
+    <script src="js/usuarios.js"></script>
+</body>
+</html>

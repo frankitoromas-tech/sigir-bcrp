@@ -1,9 +1,19 @@
 server:
   port: 8080
   servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: strict
+        secure: ${SIGIR_SESSION_COOKIE_SECURE:true}
     context-path: /
 
 spring:
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 0
+    locations: classpath:db/migration,classpath:db/vendor/postgresql
   application:
     name: sigir-bcrp-backend
   datasource:

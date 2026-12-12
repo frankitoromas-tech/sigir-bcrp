@@ -8,18 +8,24 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import pe.gob.bcrp.sigir.domain.entity.EntidadFinanciera;
 import pe.gob.bcrp.sigir.domain.entity.Incidente;
+import pe.gob.bcrp.sigir.domain.enums.AuditEventOutcome;
+import pe.gob.bcrp.sigir.domain.enums.AuditEventType;
 import pe.gob.bcrp.sigir.domain.enums.EstadoIncidente;
 import pe.gob.bcrp.sigir.domain.enums.Severidad;
 import pe.gob.bcrp.sigir.repository.EntidadFinancieraRepository;
 import pe.gob.bcrp.sigir.repository.IncidenteRepository;
+import pe.gob.bcrp.sigir.service.audit.AuditActor;
+import pe.gob.bcrp.sigir.service.audit.AuditEventService;
 import pe.gob.bcrp.sigir.web.dto.EntidadSaludDTO;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -32,6 +38,9 @@ class EntidadFinancieraServiceTest {
     @Mock
     private IncidenteRepository incidenteRepository;
 
+    @Mock
+    private AuditEventService auditEventService;
+
     private EntidadFinancieraService entidadService;
 
     private EntidadFinanciera entidadBcp;
@@ -39,7 +48,7 @@ class EntidadFinancieraServiceTest {
 
     @BeforeEach
     void setUp() {
-        entidadService = new EntidadFinancieraService(entidadRepository, incidenteRepository);
+        entidadService = new EntidadFinancieraService(entidadRepository, incidenteRepository, auditEventService);
 
         entidadBcp = EntidadFinanciera.builder()
                 .idEntidad(1L)
@@ -130,9 +139,42 @@ class EntidadFinancieraServiceTest {
         when(entidadRepository.existsByCodigoBcrp("002")).thenReturn(true);
 
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-                () -> entidadService.guardar(nueva));
+                () -> entidadService.guardar(nueva, new AuditActor("admin@example.test", "ADMIN")));
         assertTrue(ex.getMessage().contains("002"));
         verify(entidadRepository, never()).save(any());
+        verifyNoInteractions(auditEventService);
+    }
+
+    @Test
+    @DisplayName("Debe registrar el evento de auditoría con actor y recurso al crear una entidad")
+    void testGuardarEntidadRegistraAuditoria() {
+        AuditActor actor = new AuditActor("admin@example.test", "ADMIN");
+        EntidadFinanciera nueva = EntidadFinanciera.builder()
+                .codigoBcrp("004")
+                .razonSocial("Banco de Prueba")
+                .nombreComercial("Banco Prueba")
+                .canalInteroperable("BILLETERA_MOVIL")
+                .build();
+        EntidadFinanciera guardada = EntidadFinanciera.builder()
+                .idEntidad(3L)
+                .codigoBcrp("004")
+                .razonSocial("Banco de Prueba")
+                .nombreComercial("Banco Prueba")
+                .canalInteroperable("BILLETERA_MOVIL")
+                .build();
+        when(entidadRepository.existsByCodigoBcrp("004")).thenReturn(false);
+        when(entidadRepository.save(nueva)).thenReturn(guardada);
+
+        assertSame(guardada, entidadService.guardar(nueva, actor));
+
+        verify(auditEventService).registrar(
+                eq(AuditEventType.ENTITY_CREATED),
+                eq(AuditEventOutcome.SUCCESS),
+                eq(actor),
+                eq("ENTIDAD_FINANCIERA"),
+                eq("3"),
+                isNull(),
+                eq(Map.of("codigoBcrp", "004")));
     }
 
     @Test

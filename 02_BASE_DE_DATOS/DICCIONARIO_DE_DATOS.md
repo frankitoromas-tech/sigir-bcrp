@@ -111,6 +111,18 @@
 
 ---
 
+### 2.6. Tabla `solicitudes_usuarios`
+
+| Columna | Tipo | Uso |
+| --- | --- | --- |
+| `id` | BIGINT | Identificador generado |
+| `email` | VARCHAR(254) | Correo normalizado y único |
+| `nombre` | VARCHAR(120) | Nombre indicado en la solicitud |
+| `password_hash` | VARCHAR(100) | Hash BCrypt disponible solo en persistencia |
+| `solicitado_en` | TIMESTAMP WITH TIME ZONE | Fecha de recepción |
+
+Una solicitud pendiente carece de cuenta en `usuarios_app`. La aprobación crea la cuenta con el rol asignado por ADMIN, y cualquiera de las decisiones elimina el registro pendiente. La bitácora conserva la decisión.
+
 ## 3. Mecanismos de Alta Disponibilidad, Concurrencia e Integridad Forense
 
 ### 3.1. Secuencia Atómica para Tickets Regulatorios

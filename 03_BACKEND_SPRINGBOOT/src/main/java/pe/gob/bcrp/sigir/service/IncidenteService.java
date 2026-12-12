@@ -4,12 +4,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pe.gob.bcrp.sigir.domain.entity.CategoriaIncidente;
 import pe.gob.bcrp.sigir.domain.entity.EntidadFinanciera;
 import pe.gob.bcrp.sigir.domain.entity.HistorialEstado;
 import pe.gob.bcrp.sigir.domain.entity.Incidente;
+import pe.gob.bcrp.sigir.domain.enums.AuditEventOutcome;
+import pe.gob.bcrp.sigir.domain.enums.AuditEventType;
 import pe.gob.bcrp.sigir.domain.enums.EstadoIncidente;
 import pe.gob.bcrp.sigir.domain.enums.OrigenDeteccion;
 import pe.gob.bcrp.sigir.domain.enums.Severidad;
@@ -18,6 +21,8 @@ import pe.gob.bcrp.sigir.repository.CategoriaIncidenteRepository;
 import pe.gob.bcrp.sigir.repository.EntidadFinancieraRepository;
 import pe.gob.bcrp.sigir.repository.HistorialEstadoRepository;
 import pe.gob.bcrp.sigir.repository.IncidenteRepository;
+import pe.gob.bcrp.sigir.service.audit.AuditActor;
+import pe.gob.bcrp.sigir.service.audit.AuditEventService;
 import pe.gob.bcrp.sigir.web.dto.CambioEstadoDTO;
 import pe.gob.bcrp.sigir.web.dto.IncidenteRegistroDTO;
 import pe.gob.bcrp.sigir.web.dto.IncidenteResponseDTO;
@@ -25,6 +30,8 @@ import pe.gob.bcrp.sigir.web.dto.IncidenteResponseDTO;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 
@@ -38,6 +45,7 @@ public class IncidenteService implements IIncidenteService {
     private final EntidadFinancieraRepository entidadRepository;
     private final CategoriaIncidenteRepository categoriaRepository;
     private final HistorialEstadoRepository historialRepository;
+    private final AuditEventService auditEventService;
     private SigirMetricsService metricsService;
 
     @Autowired(required = false)
@@ -48,11 +56,13 @@ public class IncidenteService implements IIncidenteService {
     public IncidenteService(IncidenteRepository incidenteRepository,
                             EntidadFinancieraRepository entidadRepository,
                             CategoriaIncidenteRepository categoriaRepository,
-                            HistorialEstadoRepository historialRepository) {
+                            HistorialEstadoRepository historialRepository,
+                            AuditEventService auditEventService) {
         this.incidenteRepository = incidenteRepository;
         this.entidadRepository = entidadRepository;
         this.categoriaRepository = categoriaRepository;
         this.historialRepository = historialRepository;
+        this.auditEventService = auditEventService;
     }
 
     @Transactional(readOnly = true)
@@ -84,6 +94,11 @@ public class IncidenteService implements IIncidenteService {
 
     @Transactional
     public IncidenteResponseDTO registrarIncidenteManual(IncidenteRegistroDTO dto, String usuario) {
+        return registrarIncidenteManual(dto, new AuditActor(usuario, null));
+    }
+
+    @Transactional
+    public IncidenteResponseDTO registrarIncidenteManual(IncidenteRegistroDTO dto, AuditActor actor) {
         EntidadFinanciera entidad = entidadRepository.findById(dto.getIdEntidad())
                 .orElseThrow(() -> new IllegalArgumentException("Entidad no encontrada con ID: " + dto.getIdEntidad()));
 
@@ -108,30 +123,49 @@ public class IncidenteService implements IIncidenteService {
                 .servicioAfectado(dto.getServicioAfectado())
                 .descripcionDetallada(dto.getDescripcionDetallada())
                 .impactoEstimadoUsuarios(dto.getImpactoEstimadoUsuarios())
-                .usuarioCreador(usuario)
+                .usuarioCreador(actor.identifier())
                 .build();
 
         Incidente guardado = incidenteRepository.save(inc);
+        registrarEventoIncidente(
+                AuditEventType.INCIDENT_CREATED,
+                actor,
+                guardado,
+                Map.of("ticket", guardado.getCodigoTicket()));
 
         // Registro de Auditoría Inmutable
-        registrarHistorial(guardado, null, EstadoIncidente.REGISTRADO, usuario, "Registro manual ingresado por operador NOC.");
+        registrarHistorial(guardado, null, EstadoIncidente.REGISTRADO, actor.identifier(), "Registro manual ingresado por operador NOC.");
         if (metricsService != null) metricsService.registrarIncidenteManual();
 
-        log.info("Incidente creado manualmente: Ticket {} por usuario {}", ticket, usuario);
+        log.info("Incidente creado manualmente: Ticket {} por usuario {}", ticket, actor.identifier());
         return mapearADto(guardado);
     }
 
     @Transactional
     public Incidente registrarIncidenteAutomatico(EntidadFinanciera entidad, String motivoFalla, String trazaError) {
-        CategoriaIncidente catDisp = categoriaRepository.findByCodigoNormativo("DISP_SERV")
-                .orElseGet(() -> categoriaRepository.save(
-                        CategoriaIncidente.builder()
-                                .codigoNormativo("DISP_SERV")
-                                .nombre("Disponibilidad de Servicios")
-                                .descripcion("Caída o interrupción de APIs")
-                                .esDeteccionAutomatica(true)
-                                .build()
-                ));
+        AuditActor actor = new AuditActor("SISTEMA_TELEMETRIA_DAEMON", "SYSTEM");
+        Optional<CategoriaIncidente> categoriaExistente =
+                categoriaRepository.findByCodigoNormativo("DISP_SERV");
+        CategoriaIncidente catDisp;
+        if (categoriaExistente.isPresent()) {
+            catDisp = categoriaExistente.get();
+        } else {
+            catDisp = categoriaRepository.save(
+                    CategoriaIncidente.builder()
+                            .codigoNormativo("DISP_SERV")
+                            .nombre("Disponibilidad de Servicios")
+                            .descripcion("Caída o interrupción de APIs")
+                            .esDeteccionAutomatica(true)
+                            .build());
+            auditEventService.registrar(
+                    AuditEventType.INCIDENT_CATEGORY_CREATED,
+                    AuditEventOutcome.SUCCESS,
+                    actor,
+                    "INCIDENT_CATEGORY",
+                    String.valueOf(catDisp.getIdCategoria()),
+                    null,
+                    Map.of("categoryCode", catDisp.getCodigoNormativo()));
+        }
 
         String ticket = generarCodigoTicket();
 
@@ -151,8 +185,13 @@ public class IncidenteService implements IIncidenteService {
                 .build();
 
         Incidente guardado = incidenteRepository.save(inc);
+        registrarEventoIncidente(
+                AuditEventType.INCIDENT_AUTO_CREATED,
+                actor,
+                guardado,
+                Map.of("ticket", guardado.getCodigoTicket()));
 
-        registrarHistorial(guardado, null, EstadoIncidente.REGISTRADO, "SISTEMA_TELEMETRIA_DAEMON", "Auto-Detección por sondeo de salud fallido.");
+        registrarHistorial(guardado, null, EstadoIncidente.REGISTRADO, actor.identifier(), "Auto-Detección por sondeo de salud fallido.");
         if (metricsService != null) metricsService.registrarIncidenteAutomatico();
 
         log.warn("Incidente automático registrado: Ticket {} para entidad {}", ticket, entidad.getNombreComercial());
@@ -161,6 +200,21 @@ public class IncidenteService implements IIncidenteService {
 
     @Transactional
     public IncidenteResponseDTO cambiarEstado(Long idIncidente, CambioEstadoDTO dto, String usuario) {
+        return cambiarEstado(idIncidente, dto, new AuditActor(usuario, null), true);
+    }
+
+    @Transactional
+    public IncidenteResponseDTO cambiarEstado(
+            Long idIncidente, CambioEstadoDTO dto, String usuario, boolean puedeCerrar) {
+        return cambiarEstado(idIncidente, dto, new AuditActor(usuario, null), puedeCerrar);
+    }
+
+    @Transactional
+    public IncidenteResponseDTO cambiarEstado(
+            Long idIncidente, CambioEstadoDTO dto, AuditActor actor, boolean puedeCerrar) {
+        if (!puedeCerrar && dto.getNuevoEstado() == EstadoIncidente.CERRADO) {
+            throw new AccessDeniedException("OPERADOR cannot close incidents.");
+        }
         Incidente inc = incidenteRepository.findById(idIncidente)
                 .orElseThrow(() -> new IllegalArgumentException("Incidente no encontrado con ID: " + idIncidente));
 
@@ -176,10 +230,30 @@ public class IncidenteService implements IIncidenteService {
         }
 
         Incidente actualizado = incidenteRepository.save(inc);
-        registrarHistorial(actualizado, estadoAnterior, estadoNuevo, usuario, dto.getComentarioTecnico());
+        registrarEventoIncidente(
+                AuditEventType.INCIDENT_STATUS_CHANGED,
+                actor,
+                actualizado,
+                Map.of(
+                        "ticket", actualizado.getCodigoTicket(),
+                        "previousState", estadoAnterior.name(),
+                        "newState", estadoNuevo.name()));
+        registrarHistorial(actualizado, estadoAnterior, estadoNuevo, actor.identifier(), dto.getComentarioTecnico());
 
-        log.info("Incidente {} avanzó de {} a {} por {}", inc.getCodigoTicket(), estadoAnterior, estadoNuevo, usuario);
+        log.info("Incidente {} avanzó de {} a {} por {}", inc.getCodigoTicket(), estadoAnterior, estadoNuevo, actor.identifier());
         return mapearADto(actualizado);
+    }
+
+    private void registrarEventoIncidente(
+            AuditEventType type, AuditActor actor, Incidente incidente, Map<String, Object> details) {
+        auditEventService.registrar(
+                type,
+                AuditEventOutcome.SUCCESS,
+                actor,
+                "INCIDENT",
+                String.valueOf(incidente.getIdIncidente()),
+                null,
+                details);
     }
 
     @Transactional(readOnly = true)

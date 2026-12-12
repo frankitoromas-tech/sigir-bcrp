@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <!-- Cabeceras Meta de Seguridad HTTP / Navegador (AppSec BCRP Standard) -->
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
-    <meta http-equiv="X-Frame-Options" content="DENY">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Portal de Acceso Institucional | SIGIR - BCRP</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +15,6 @@
     
     <!-- Librerías de Vanguardia para Animación y Seguridad -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.9/purify.min.js" integrity="sha512-9+ilAOeXY8qy2bw/h51MmliNNHvdyhTpLIlqDmVpD26z8VjVJsUJtk5rhbDIUvYiD+EpGoAu0xTa7MhZohFQjA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 
     <style>
         /* ==========================================================================
@@ -60,22 +58,16 @@
             min-height: 100vh;
             min-height: 100dvh;
             padding: 24px 20px;
-            background-image: 
-                radial-gradient(circle at 18% 22%, rgba(30, 58, 138, 0.32) 0%, transparent 48%),
-                radial-gradient(circle at 82% 78%, rgba(226, 179, 87, 0.14) 0%, transparent 46%),
-                radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.7) 0%, transparent 100%),
-                radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-            background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px;
-            background-position: 0 0, 0 0, 0 0, 0 0;
+            background-image: none;
         }
 
         /* Contenedor Split Screen Ejecutivo */
         .login-split-shell {
             width: 100%;
-            max-width: 1060px;
+            max-width: 440px;
             display: grid;
-            grid-template-columns: 1.05fr 0.95fr;
-            gap: 32px;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 0;
             align-items: center;
             position: relative;
             z-index: 10;
@@ -85,10 +77,7 @@
            COLUMNA IZQUIERDA: SHOWCASE INSTITUCIONAL BCRP
            -------------------------------------------------------------------------- */
         .login-showcase-column {
-            padding: 20px 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
+            display: none;
         }
 
         .showcase-brand-header {
@@ -245,40 +234,28 @@
            -------------------------------------------------------------------------- */
         .login-auth-card {
             width: 100%;
-            background: var(--bcrp-card-bg);
-            backdrop-filter: blur(28px);
-            -webkit-backdrop-filter: blur(28px);
-            border: 1px solid rgba(226, 179, 87, 0.28);
-            border-radius: 18px;
-            padding: 28px 24px 22px 24px;
-            box-shadow: 
-                0 0 0 1px rgba(255, 255, 255, 0.06),
-                0 25px 60px -15px rgba(0, 0, 0, 0.9),
-                0 0 45px rgba(226, 179, 87, 0.08);
+            background: #0F172A;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 28px 24px 24px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.38);
             position: relative;
             text-align: left;
             box-sizing: border-box;
         }
 
         .card-top-accent {
-            position: absolute;
-            top: 0;
-            left: 8%;
-            right: 8%;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, var(--bcrp-gold), var(--bcrp-cyan), transparent);
-            opacity: 0.95;
-            border-radius: 2px;
+            display: none;
         }
 
         /* Encabezado Institucional Móvil (Solo visible en pantallas <=860px) */
         .auth-mobile-brand {
-            display: none;
+            display: flex;
             align-items: center;
             gap: 12px;
-            margin-bottom: 16px;
-            padding-bottom: 14px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 22px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .emblem-wrapper-sm {
@@ -457,37 +434,6 @@
             outline: none;
         }
 
-        .btn-gen-token {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            font-size: 0.72rem;
-            font-weight: 600;
-            color: var(--bcrp-gold);
-            background: rgba(226, 179, 87, 0.12);
-            border: 1px solid rgba(226, 179, 87, 0.32);
-            padding: 6px 12px;
-            min-height: 44px;
-            border-radius: 7px;
-            cursor: pointer;
-            transition: all 160ms cubic-bezier(0.16, 1, 0.3, 1);
-            touch-action: manipulation;
-        }
-
-        .btn-gen-token:hover,
-        .btn-gen-token:focus-visible {
-            background: rgba(226, 179, 87, 0.24);
-            border-color: var(--bcrp-gold);
-            box-shadow: 0 0 12px rgba(226, 179, 87, 0.25);
-            transform: translateY(-1px);
-            outline: none;
-        }
-
-        .btn-gen-token:active {
-            transform: scale(0.97);
-        }
-
         /* Botón de Autenticación Principal con Gradiente Zafiro y Micro-interacción Shimmer */
         .btn-login-submit {
             position: relative;
@@ -556,283 +502,6 @@
             box-shadow: 0 4px 14px rgba(37, 99, 235, 0.5);
         }
 
-        /* Sección de Acceso Rápido para Demostración al Jurado */
-        .quick-access-section {
-            margin-top: 16px;
-            padding-top: 14px;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-        }
-
-        .quick-access-divider {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            font-size: 0.67rem;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: #94A3B8;
-            font-weight: 700;
-            margin-bottom: 9px;
-            text-align: center;
-        }
-
-        .quick-role-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 8px;
-        }
-
-        .btn-quick-role {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            min-height: 52px;
-            padding: 10px 14px;
-            background: rgba(30, 41, 59, 0.45);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 9px;
-            color: #CBD5E1;
-            font-size: 0.77rem;
-            cursor: pointer;
-            transition: all 180ms cubic-bezier(0.16, 1, 0.3, 1);
-            text-align: left;
-            touch-action: manipulation;
-            gap: 10px;
-            box-sizing: border-box;
-            width: 100%;
-        }
-
-        .btn-quick-role:hover {
-            transform: translateY(-1.5px);
-        }
-
-        .btn-quick-role:focus-visible {
-            outline: 2px solid var(--bcrp-gold);
-            outline-offset: 2px;
-        }
-
-        .btn-quick-role:active {
-            transform: scale(0.985);
-        }
-
-        /* Variantes de Color por Rol */
-        .btn-role-architect:hover {
-            background: rgba(226, 179, 87, 0.08);
-            border-color: rgba(226, 179, 87, 0.45);
-            box-shadow: 0 4px 18px rgba(226, 179, 87, 0.15);
-        }
-
-        .btn-role-operator:hover {
-            background: rgba(56, 189, 248, 0.08);
-            border-color: rgba(56, 189, 248, 0.45);
-            box-shadow: 0 4px 18px rgba(56, 189, 248, 0.15);
-        }
-
-        .btn-role-auditor:hover {
-            background: rgba(16, 185, 129, 0.08);
-            border-color: rgba(16, 185, 129, 0.45);
-            box-shadow: 0 4px 18px rgba(16, 185, 129, 0.15);
-        }
-
-        .role-left-group {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            min-width: 0;
-            flex: 1;
-        }
-
-        .role-monogram {
-            width: 30px;
-            height: 30px;
-            border-radius: 7px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: var(--font-mono);
-            font-weight: 800;
-            font-size: 0.74rem;
-            flex-shrink: 0;
-        }
-
-        .role-name-bold {
-            color: #F8FAFC;
-            font-weight: 700;
-            font-size: 0.79rem;
-            line-height: 1.25;
-        }
-
-        .role-desc-dim {
-            font-size: 0.69rem;
-            color: #94A3B8;
-        }
-
-        .role-pill-badge {
-            font-size: 0.65rem;
-            font-weight: 700;
-            padding: 3px 8px;
-            border-radius: 9999px;
-            white-space: nowrap;
-            letter-spacing: 0.02em;
-            flex-shrink: 0;
-        }
-
-        /* Footer Regulatorio & Tooltip */
-        .login-trust-footer {
-            margin-top: 14px;
-            padding-top: 11px;
-            border-top: 1px solid rgba(255, 255, 255, 0.06);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 12px;
-            font-size: 0.66rem;
-            color: #64748B;
-            position: relative;
-        }
-
-        .trust-item {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            transition: color 150ms ease;
-        }
-
-        .trust-item svg {
-            color: var(--bcrp-gold);
-            opacity: 0.85;
-            flex-shrink: 0;
-        }
-
-        /* Tooltip Informativo sobre Circular BCRP N° 0014-2023 */
-        .bcrp-tooltip-container {
-            position: relative;
-            display: inline-flex;
-            align-items: center;
-            cursor: help;
-            outline: none;
-        }
-
-        .trust-item-interactive {
-            padding: 2px 4px;
-            border-radius: 4px;
-            transition: all 150ms ease;
-        }
-
-        .bcrp-tooltip-container:hover .trust-item-interactive,
-        .bcrp-tooltip-container:focus .trust-item-interactive {
-            color: var(--bcrp-gold);
-            background: rgba(226, 179, 87, 0.08);
-        }
-
-        .bcrp-tooltip-popover {
-            visibility: hidden;
-            opacity: 0;
-            position: absolute;
-            bottom: calc(100% + 12px);
-            left: 50%;
-            transform: translateX(-50%) translateY(4px);
-            width: 295px;
-            background: rgba(11, 19, 43, 0.98);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(226, 179, 87, 0.45);
-            border-radius: 10px;
-            padding: 12px 14px;
-            box-shadow: 
-                0 14px 34px rgba(0, 0, 0, 0.85),
-                0 0 24px rgba(226, 179, 87, 0.18);
-            z-index: 999;
-            transition: opacity 180ms ease, transform 180ms cubic-bezier(0.16, 1, 0.3, 1), visibility 180ms ease;
-            pointer-events: none;
-            text-align: left;
-        }
-
-        .bcrp-tooltip-popover::after {
-            content: '';
-            position: absolute;
-            top: 100%;
-            left: 50%;
-            transform: translateX(-50%);
-            border-width: 6px;
-            border-style: solid;
-            border-color: rgba(226, 179, 87, 0.45) transparent transparent transparent;
-        }
-
-        .bcrp-tooltip-container:hover .bcrp-tooltip-popover,
-        .bcrp-tooltip-container:focus .bcrp-tooltip-popover,
-        .bcrp-tooltip-container:focus-within .bcrp-tooltip-popover,
-        .bcrp-tooltip-container.active .bcrp-tooltip-popover {
-            visibility: visible;
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
-            pointer-events: auto;
-        }
-
-        .tooltip-header {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 0.74rem;
-            font-weight: 700;
-            color: var(--bcrp-gold);
-            margin-bottom: 5px;
-        }
-
-        .tooltip-body {
-            margin: 0;
-            font-size: 0.71rem;
-            color: #CBD5E1;
-            line-height: 1.45;
-        }
-
-        .tooltip-footer {
-            margin-top: 8px;
-            padding-top: 6px;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 0.65rem;
-            color: #94A3B8;
-        }
-
-        .tooltip-tag {
-            color: var(--bcrp-gold);
-            font-weight: 700;
-            font-family: var(--font-mono);
-        }
-
-        /* Sello de Agua Oficial de Edición y Maquetación */
-        .login-watermark {
-            margin-top: 12px;
-            padding-top: 9px;
-            border-top: 1px dashed rgba(255, 255, 255, 0.08);
-            text-align: center;
-            font-size: 0.64rem;
-            color: #64748B;
-            letter-spacing: 0.02em;
-            line-height: 1.4;
-            transition: color 200ms ease;
-        }
-
-        .login-watermark:hover {
-            color: #94A3B8;
-        }
-
-        .login-watermark strong {
-            color: #CBD5E1;
-            font-weight: 600;
-        }
-
-        .login-watermark .watermark-mono {
-            font-family: var(--font-mono);
-            color: var(--bcrp-gold);
-            opacity: 0.9;
-        }
-
         /* Adaptación Responsiva y Ergonomía Móvil (Antislop Mobile Standard) */
         @media (max-width: 860px) {
             body.login-page {
@@ -851,38 +520,11 @@
                 gap: 0;
             }
 
-            /* Ocultamos columna showcase en móvil para acceso instantáneo */
-            .login-showcase-column {
-                display: none;
-            }
-
             .login-auth-card {
                 padding: 24px 18px 18px 18px;
-                border-radius: 16px;
+                border-radius: 12px;
                 width: 100%;
                 box-sizing: border-box;
-            }
-
-            /* Mostramos encabezado móvil institucional con escudo BCRP */
-            .auth-mobile-brand {
-                display: flex;
-            }
-
-            .role-left-group {
-                min-width: 0;
-                flex: 1;
-            }
-
-            .role-name-bold {
-                font-size: 0.79rem;
-                white-space: normal;
-                word-break: break-word;
-            }
-
-            .role-desc-dim {
-                font-size: 0.69rem;
-                white-space: normal;
-                word-break: break-word;
             }
 
             /* Tipografía mínima de 16px en inputs para evitar zoom involuntario en iOS */
@@ -891,30 +533,6 @@
                 min-height: 48px;
             }
 
-            /* Posicionamiento centrado absoluto relativo al contenedor de pie */
-            .bcrp-tooltip-container {
-                position: static;
-            }
-
-            .bcrp-tooltip-popover {
-                width: min(290px, calc(100vw - 36px));
-                left: 50% !important;
-                transform: translateX(-50%) translateY(6px) !important;
-                font-size: 0.70rem;
-                bottom: calc(100% + 8px);
-            }
-
-            .bcrp-tooltip-container:hover .bcrp-tooltip-popover,
-            .bcrp-tooltip-container:focus .bcrp-tooltip-popover,
-            .bcrp-tooltip-container:focus-within .bcrp-tooltip-popover,
-            .bcrp-tooltip-container.active .bcrp-tooltip-popover {
-                transform: translateX(-50%) translateY(0) !important;
-            }
-
-            .bcrp-tooltip-popover::after {
-                left: 50%;
-                transform: translateX(-50%);
-            }
         }
 
         @media (max-width: 400px) {
@@ -927,25 +545,49 @@
                 border-radius: 14px;
             }
 
-            .btn-quick-role {
-                padding: 8px 10px;
-                gap: 8px;
-            }
-
-            .role-pill-badge {
-                font-size: 0.60rem;
-                padding: 2px 6px;
-            }
-
-            .login-trust-footer {
-                gap: 8px;
-            }
-
-            .bcrp-tooltip-popover {
-                width: min(250px, calc(100vw - 32px));
-                left: 0;
-            }
         }
+
+        .login-auth-card [hidden] { display: none !important; }
+
+        .account-request-switch {
+            width: 100%;
+            min-height: 44px;
+            margin-top: 12px;
+            padding: 9px 14px;
+            border: 1px solid #536176;
+            border-radius: 10px;
+            background: transparent;
+            color: #F8FAFC;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .account-request-switch:hover { border-color: var(--bcrp-gold, #E2B357); }
+        .account-request-switch:focus-visible,
+        #registrationForm .login-input:focus-visible {
+            outline: 2px solid var(--bcrp-gold, #E2B357);
+            outline-offset: 3px;
+        }
+
+        .account-request-switch:disabled { opacity: .65; cursor: wait; }
+        #registrationForm .login-input { padding-inline: 14px; }
+        #registrationForm .login-input[aria-invalid="true"] { border-color: #FCA5A5; }
+
+        .account-request-hint,
+        .account-request-field-error,
+        .account-request-message {
+            color: #CBD5E1;
+            font-size: .875rem;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .account-request-field-error,
+        .account-request-message[role="alert"] { color: #FCA5A5; }
+
+        .account-request-field-error:not(:empty),
+        .account-request-message:not(:empty) { margin-block: 6px 12px; }
     </style>
 </head>
 <body class="login-page">
@@ -970,17 +612,16 @@
                     </svg>
                 </div>
                 <div class="showcase-brand-title">
-                    <h1>BANCO CENTRAL DE RESERVA DEL PERÚ</h1>
-                    <p>Supervisión del Switch CCE &bull; Sistema SIGIR</p>
+                    <h1>SIGIR</h1>
+                    <p>Gestión de incidentes y entidades financieras</p>
                 </div>
             </div>
 
             <p class="showcase-hero-desc">
-                Plataforma oficial de supervisión para la <strong>Cámara de Compensación Electrónica (CCE)</strong>. Monitoreo en tiempo real de liquidación multilateral inmediata, trazabilidad de contingencias y control de cumplimiento normativo.
+                SIGIR reúne el registro de incidentes, la consulta de entidades financieras y la generación de reportes.
             </p>
 
             <div class="showcase-pillars-list">
-                <!-- Pilar 1: Cumplimiento Normativo -->
                 <div class="pillar-card">
                     <div class="pillar-icon-box">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -988,12 +629,11 @@
                         </svg>
                     </div>
                     <div class="pillar-content">
-                        <h4>Cumplimiento Normativo Vigente</h4>
-                        <p>Circular BCRP N° 0014-2023 con exigencia de disponibilidad del servicio SLA &ge; 99.90%.</p>
+                        <h4>Seguimiento de incidentes</h4>
+                        <p>Registra y consulta incidentes asociados a las entidades.</p>
                     </div>
                 </div>
 
-                <!-- Pilar 2: Canal Cifrado Homologado CCE -->
                 <div class="pillar-card">
                     <div class="pillar-icon-box">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1001,12 +641,11 @@
                         </svg>
                     </div>
                     <div class="pillar-content">
-                        <h4>Canal Cifrado Homologado CCE</h4>
-                        <p>Seguridad de grado central bancario y Sellado Digital SHA-256 para cada transacción interbancaria.</p>
+                        <h4>Acceso por cuenta</h4>
+                        <p>Ingresa con una cuenta habilitada por una persona administradora.</p>
                     </div>
                 </div>
 
-                <!-- Pilar 3: Interoperabilidad de Pagos Inmediatos -->
                 <div class="pillar-card">
                     <div class="pillar-icon-box">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1014,12 +653,11 @@
                         </svg>
                     </div>
                     <div class="pillar-content">
-                        <h4>Interoperabilidad de Pagos Inmediatos</h4>
-                        <p>Monitoreo en tiempo real de pasarelas BCP (Yape), Interbank/BBVA (Plin) y Cajas Municipales.</p>
+                        <h4>Entidades financieras</h4>
+                        <p>Consulta los registros disponibles en el sistema.</p>
                     </div>
                 </div>
 
-                <!-- Pilar 4: Liquidación & Monitoreo en Tiempo Real -->
                 <div class="pillar-card">
                     <div class="pillar-icon-box">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1027,255 +665,152 @@
                         </svg>
                     </div>
                     <div class="pillar-content">
-                        <h4>Liquidación &amp; Monitoreo en Tiempo Real</h4>
-                        <p>Switch CCE con latencia sub-segundo, conciliación multilateral continua y no repudio regulatorio.</p>
+                        <h4>Reportes</h4>
+                        <p>Genera reportes con la información registrada.</p>
                     </div>
                 </div>
-            </div>
-
-            <div class="showcase-status-badge">
-                <span class="status-dot-pulse" aria-hidden="true"></span>
-                <span>Switch CCE: 100% Operativo &bull; SLA: 99.98% &bull; Liquidación en Línea</span>
             </div>
         </section>
 
-        <!-- COLUMNA 2: TERMINAL DE ACCESO SEGURO BCRP -->
-        <section class="login-auth-card" aria-label="Terminal de Acceso Seguro BCRP">
+        <section class="login-auth-card" aria-labelledby="login-title">
             <div class="card-top-accent" aria-hidden="true"></div>
 
-            <!-- Encabezado Móvil Institucional -->
             <div class="auth-mobile-brand">
-                <div class="emblem-wrapper-sm">
-                    <svg width="28" height="28" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <circle cx="18" cy="18" r="16.5" stroke="#E2B357" stroke-width="1.5" fill="#0B132B"/>
-                        <path d="M10 14.5L18 9L26 14.5H10Z" fill="#E2B357"/>
-                        <rect x="11" y="15" width="14" height="1.5" rx="0.5" fill="#E2B357"/>
-                        <rect x="12" y="17.5" width="2" height="6.5" rx="0.5" fill="#E2B357"/>
-                        <rect x="15.3" y="17.5" width="2" height="6.5" rx="0.5" fill="#E2B357"/>
-                        <rect x="18.7" y="17.5" width="2" height="6.5" rx="0.5" fill="#E2B357"/>
-                        <rect x="22" y="17.5" width="2" height="6.5" rx="0.5" fill="#E2B357"/>
-                        <rect x="10.5" y="24.5" width="15" height="1.5" rx="0.5" fill="#E2B357"/>
-                        <rect x="9" y="26.5" width="18" height="1.5" rx="0.5" fill="#E2B357"/>
-                    </svg>
-                </div>
                 <div>
-                    <span class="mobile-brand-title">BANCO CENTRAL DE RESERVA DEL PERÚ</span>
-                    <span class="mobile-brand-subtitle">Supervisión CCE &bull; Sistema SIGIR</span>
+                    <h1 class="mobile-brand-title">SIGIR</h1>
+                    <span class="mobile-brand-subtitle">Gestión de incidentes</span>
                 </div>
             </div>
 
-            <header class="auth-card-header">
-                <h2>Portal de Acceso Institucional</h2>
-                <p>Ingrese sus credenciales de funcionario o seleccione un perfil para evaluación.</p>
-            </header>
+            <div id="loginView">
+                <header class="auth-card-header">
+                    <h2 id="login-title">Iniciar sesión</h2>
+                    <p>Ingresa con el correo y la contraseña de tu cuenta.</p>
+                </header>
 
-            <!-- Alerta Dinámica de Validación -->
-            <div id="loginAlertBox" class="login-alert-box" role="alert" aria-live="polite">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
-                    <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
-                </svg>
-                <span id="loginAlertText"></span>
+                <!-- Alerta Dinámica de Validación -->
+                <div id="loginAlertBox" class="login-alert-box" role="alert" aria-live="polite">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+                        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                    <span id="loginAlertText"></span>
+                </div>
+
+                <!-- Formulario de Acceso Institucional -->
+                <form id="formLoginBcrp" onsubmit="procesarLogin(event)">
+                    <!-- Correo Institucional -->
+                    <div class="form-group-login">
+                        <div class="form-label-row">
+                            <label for="txtUsuario">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                                </svg>
+                                <span>Correo</span>
+                            </label>
+                        </div>
+                        <div class="input-wrapper">
+                            <span class="input-icon-left" aria-hidden="true">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/>
+                                </svg>
+                            </span>
+                            <input type="email" id="txtUsuario" class="login-input" placeholder="nombre@dominio" required autocomplete="username" spellcheck="false" aria-describedby="loginAlertBox">
+                        </div>
+                    </div>
+
+                    <!-- Contraseña Institucional -->
+                    <div class="form-group-login">
+                        <div class="form-label-row">
+                            <label for="txtPassword">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                                </svg>
+                                <span>Contraseña</span>
+                            </label>
+                        </div>
+                        <div class="input-wrapper">
+                            <span class="input-icon-left" aria-hidden="true">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/>
+                                </svg>
+                            </span>
+                            <input type="password" id="txtPassword" class="login-input" placeholder="••••••••••••" required autocomplete="current-password" aria-describedby="loginAlertBox">
+                            <button type="button" class="btn-input-action" id="btnTogglePassword" onclick="alternarVisibilidadPassword()" title="Mostrar u ocultar contraseña" aria-label="Mostrar u ocultar contraseña">
+                                <svg id="iconEye" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Botón de Envío Principal -->
+                    <button type="submit" id="btnSubmitLogin" class="btn-login-submit" aria-label="Iniciar sesión en SIGIR" aria-busy="false">
+                        <span id="btnSubmitText" style="display:inline-flex; align-items:center; gap:8px;">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
+                            </svg>
+                            <span>Iniciar sesión</span>
+                        </span>
+                        <span id="btnSubmitSpinner" role="status" aria-live="polite" aria-atomic="true" style="display:none; align-items:center; gap:8px;">
+                            <svg class="spinner-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="animation:spin 1s linear infinite;">
+                                <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+                            </svg>
+                            <span>Verificando cuenta…</span>
+                        </span>
+                    </button>
+                </form>
+                <button type="button" class="account-request-switch" id="openRegistration"
+                    aria-controls="registrationView" aria-expanded="false">Solicitar cuenta</button>
             </div>
 
-            <!-- Formulario de Acceso Institucional -->
-            <form id="formLoginBcrp" onsubmit="procesarLogin(event)" novalidate>
-                <!-- Correo Institucional -->
-                <div class="form-group-login">
-                    <div class="form-label-row">
-                        <label for="txtUsuario">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
-                            </svg>
-                            <span>Correo Institucional BCRP</span>
-                        </label>
+            <div id="registrationView" hidden>
+                <header class="auth-card-header">
+                    <h2 id="registrationTitle">Solicitar cuenta</h2>
+                    <p>Una persona administradora debe aprobar tu solicitud antes de que puedas iniciar sesión.
+                        Consulta el resultado por el canal institucional.</p>
+                </header>
+                <p class="account-request-message" id="registrationError" role="alert"></p>
+                <p class="account-request-message" id="registrationStatus" role="status"></p>
+                <form id="registrationForm" novalidate method="post">
+                    <div class="form-group-login">
+                        <div class="form-label-row"><label for="registrationName">Nombre completo</label></div>
+                        <input class="login-input" id="registrationName" name="nombre" autocomplete="name"
+                            maxlength="160" required aria-describedby="registrationNameError">
+                        <p class="account-request-field-error" id="registrationNameError"></p>
                     </div>
-                    <div class="input-wrapper">
-                        <span class="input-icon-left" aria-hidden="true">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/>
-                            </svg>
-                        </span>
-                        <input type="email" id="txtUsuario" class="login-input" placeholder="ejemplo: frank.vargas@bcrp.gob.pe" required autocomplete="username" spellcheck="false">
+                    <div class="form-group-login">
+                        <div class="form-label-row"><label for="registrationEmail">Correo electrónico</label></div>
+                        <input class="login-input" id="registrationEmail" name="email" type="email" autocomplete="email"
+                            maxlength="254" required aria-describedby="registrationEmailError">
+                        <p class="account-request-field-error" id="registrationEmailError"></p>
                     </div>
-                </div>
-
-                <!-- Contraseña Institucional -->
-                <div class="form-group-login">
-                    <div class="form-label-row">
-                        <label for="txtPassword">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-                            </svg>
-                            <span>Contraseña Institucional</span>
-                        </label>
+                    <div class="form-group-login">
+                        <div class="form-label-row"><label for="registrationPassword">Contraseña</label></div>
+                        <input class="login-input" id="registrationPassword" name="password" type="password"
+                            autocomplete="new-password" minlength="12" maxlength="72" required
+                            aria-describedby="registrationPasswordHint registrationPasswordError">
+                        <p class="account-request-hint" id="registrationPasswordHint">Usa al menos 12 caracteres.</p>
+                        <p class="account-request-field-error" id="registrationPasswordError"></p>
                     </div>
-                    <div class="input-wrapper">
-                        <span class="input-icon-left" aria-hidden="true">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/>
-                            </svg>
-                        </span>
-                        <input type="password" id="txtPassword" class="login-input" placeholder="••••••••••••" required autocomplete="current-password">
-                        <button type="button" class="btn-input-action" id="btnTogglePassword" onclick="alternarVisibilidadPassword()" title="Mostrar u ocultar contraseña" aria-label="Mostrar u ocultar contraseña">
-                            <svg id="iconEye" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
-                            </svg>
-                        </button>
+                    <div class="form-group-login">
+                        <div class="form-label-row"><label for="registrationConfirmation">Repite la contraseña</label></div>
+                        <input class="login-input" id="registrationConfirmation" type="password"
+                            autocomplete="new-password" maxlength="72" required aria-describedby="registrationConfirmationError">
+                        <p class="account-request-field-error" id="registrationConfirmationError"></p>
                     </div>
-                </div>
-
-                <!-- Token Digital de Seguridad (MFA) -->
-                <div class="form-group-login">
-                    <div class="form-label-row">
-                        <label for="txtOtp">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                            </svg>
-                            <span>Token Digital de Seguridad (MFA)</span>
-                        </label>
-                        <button type="button" class="btn-gen-token" onclick="generarOtpDemo()" title="Generar código temporal aleatorio de 6 dígitos">
-                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-                            </svg>
-                            <span>Generar Token Demo</span>
-                        </button>
-                    </div>
-                    <div class="input-wrapper">
-                        <span class="input-icon-left" aria-hidden="true">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="9" r="1"/><circle cx="9" cy="15" r="1"/><circle cx="15" cy="15" r="1"/>
-                            </svg>
-                        </span>
-                        <input type="text" id="txtOtp" class="login-input" placeholder="6 dígitos (ej: 849201)" maxlength="6" inputmode="numeric" style="font-family:var(--font-mono); letter-spacing:0.18em; font-weight:600;">
-                    </div>
-                </div>
-
-                <!-- Botón de Envío Principal -->
-                <button type="submit" id="btnSubmitLogin" class="btn-login-submit" aria-label="Autenticar e ingresar al sistema SIGIR BCRP">
-                    <span id="btnSubmitText" style="display:inline-flex; align-items:center; gap:8px;">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
-                        </svg>
-                        <span>Autenticar &amp; Ingresar al Sistema</span>
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
-                        </svg>
-                    </span>
-                    <span id="btnSubmitSpinner" style="display:none; align-items:center; gap:8px;">
-                        <svg class="spinner-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="animation:spin 1s linear infinite;">
-                            <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
-                        </svg>
-                        <span>Validando credenciales bancarias...</span>
-                    </span>
-                </button>
-            </form>
-
-            <!-- Sección de Acceso Rápido para Demostración al Jurado -->
-            <section class="quick-access-section" aria-label="Acceso Rápido para Demostración al Jurado">
-                <div class="quick-access-divider">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#E2B357" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                    </svg>
-                    <span>ACCESO RÁPIDO PARA EVALUACIÓN AL JURADO (1 CLIC)</span>
-                </div>
-                
-                <div class="quick-role-grid">
-                    <!-- 1. Perfil Frank Vargas Huamán (Arquitecto de Software & NOC Lead BCRP) -->
-                    <button type="button" class="btn-quick-role btn-role-architect" onclick="autocompletarYAcceder('ARQUITECTO')" title="Ingresar de inmediato como Frank Vargas Huamán (Arquitecto de Software &amp; NOC Lead BCRP)" aria-label="Acceder como Frank Vargas Huamán, Arquitecto de Software y NOC Lead BCRP">
-                        <div class="role-left-group">
-                            <span class="role-monogram" style="background:rgba(226,179,87,0.18); color:#E2B357; border:1px solid rgba(226,179,87,0.48); box-shadow:0 0 10px rgba(226,179,87,0.2);">FV</span>
-                            <div>
-                                <div class="role-name-bold">Frank Vargas Huamán</div>
-                                <div class="role-desc-dim">Arquitecto de Software &bull; NOC Lead BCRP</div>
-                            </div>
-                        </div>
-                        <span class="role-pill-badge" style="background:rgba(226,179,87,0.16); color:#E2B357; border:1px solid rgba(226,179,87,0.45); box-shadow:0 0 8px rgba(226,179,87,0.15);">Acceso Total</span>
-                    </button>
-
-                    <!-- 2. Perfil Operador NOC & Mesa de Ayuda -->
-                    <button type="button" class="btn-quick-role btn-role-operator" onclick="autocompletarYAcceder('OPERADOR')" title="Ingresar de inmediato como Fernando Romero / Joel Olaya (Operador NOC &amp; Mesa de Ayuda)" aria-label="Acceder como Fernando Romero o Joel Olaya, Operador NOC y Mesa de Ayuda">
-                        <div class="role-left-group">
-                            <span class="role-monogram" style="background:rgba(56,189,248,0.18); color:#38BDF8; border:1px solid rgba(56,189,248,0.48); box-shadow:0 0 10px rgba(56,189,248,0.2);">OP</span>
-                            <div>
-                                <div class="role-name-bold">Fernando Romero / Joel Olaya</div>
-                                <div class="role-desc-dim">Operador NOC &bull; Mesa de Ayuda</div>
-                            </div>
-                        </div>
-                        <span class="role-pill-badge" style="background:rgba(56,189,248,0.16); color:#38BDF8; border:1px solid rgba(56,189,248,0.45); box-shadow:0 0 8px rgba(56,189,248,0.15);">Operación</span>
-                    </button>
-
-                    <!-- 3. Perfil Jurado Evaluador / Auditor Regulatorio BCRP -->
-                    <button type="button" class="btn-quick-role btn-role-auditor" onclick="autocompletarYAcceder('AUDITOR')" title="Ingresar de inmediato como Prof. Juan Antonio Zamata Mendoza (Auditor Regulatorio BCRP / Jurado)" aria-label="Acceder como Prof. Juan Antonio Zamata Mendoza, Auditor Regulatorio BCRP y Jurado Evaluador">
-                        <div class="role-left-group">
-                            <span class="role-monogram" style="background:rgba(16,185,129,0.18); color:#10B981; border:1px solid rgba(16,185,129,0.48); box-shadow:0 0 10px rgba(16,185,129,0.2);">PZ</span>
-                            <div>
-                                <div class="role-name-bold">Prof. Zamata</div>
-                                <div class="role-desc-dim">Auditor Regulatorio BCRP &bull; Jurado Evaluador</div>
-                            </div>
-                        </div>
-                        <span class="role-pill-badge" style="background:rgba(16,185,129,0.16); color:#10B981; border:1px solid rgba(16,185,129,0.45); box-shadow:0 0 8px rgba(16,185,129,0.15);">Solo Lectura</span>
-                    </button>
-                </div>
-            </section>
-
-            <!-- Sellos de Confianza y Regulación con Tooltip Informativo -->
-            <footer class="login-trust-footer">
-                <!-- Tooltip Informativo: Circular BCRP N° 0014-2023 -->
-                <div class="bcrp-tooltip-container" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Información regulatoria sobre la Circular BCRP N° 0014-2023" onclick="this.classList.toggle('active')">
-                    <span class="trust-item trust-item-interactive">
-                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                        </svg>
-                        <span>Circular BCRP N° 0014-2023</span>
-                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.75;">
-                            <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
-                        </svg>
-                    </span>
-
-                    <div class="bcrp-tooltip-popover" role="tooltip">
-                        <div class="tooltip-header">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#E2B357" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                            </svg>
-                            <strong>Reglamento de Pagos BCRP</strong>
-                        </div>
-                        <p class="tooltip-body">
-                            <strong>Circular BCRP N° 0014-2023:</strong> Establece el marco obligatorio de interoperabilidad para servicios de pago y compensación electrónica inmediata en el Perú, exigiendo una disponibilidad operativa continua con un <strong>SLA no menor a 99.90%</strong> y liquidación multilateral en tiempo real.
-                        </p>
-                        <div class="tooltip-footer">
-                            <span>Supervisión Central BCRP</span>
-                            <span class="tooltip-tag">SLA &ge; 99.90%</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Canal Cifrado Homologado CCE -->
-                <span class="trust-item">
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-                    </svg>
-                    <span>Canal Cifrado Homologado CCE</span>
-                </span>
-
-                <!-- Sellado SHA-256 Validado -->
-                <span class="trust-item">
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="20 6 9 17 4 12"/>
-                    </svg>
-                    <span>Sellado SHA-256 Validado</span>
-                </span>
-            </footer>
-
-            <!-- Sello de Agua Oficial de Edición y Maquetación -->
-            <div class="login-watermark">
-                <span>Desarrollado y Maquetado por <strong>Frank Vargas Huamán</strong> (<span class="watermark-mono">Φranκosýni / Francus. @frankitoromas-tech</span>)</span>
+                    <button class="btn-login-submit" id="submitRegistration" type="submit">Enviar solicitud</button>
+                </form>
+                <button type="button" class="account-request-switch" id="closeRegistration">Volver a iniciar sesión</button>
             </div>
+
         </section>
 
     </main>
 
     <script src="js/sound-fx.js"></script>
+    <script src="js/api-client.js"></script>
     <script src="js/auth-rbac.js"></script>
+    <script src="js/registro-usuario.js"></script>
     <script>
         // Animación giratoria para spinner
         const styleSheet = document.createElement("style");
@@ -1296,50 +831,6 @@
             }
         }
 
-        function generarOtpDemo() {
-            const otp = Math.floor(100000 + Math.random() * 900000);
-            const inputOtp = document.getElementById('txtOtp');
-            if (inputOtp) {
-                inputOtp.value = otp;
-                inputOtp.style.borderColor = '#E2B357';
-                inputOtp.style.boxShadow = '0 0 0 3px rgba(226, 179, 87, 0.25), 0 0 20px rgba(226, 179, 87, 0.2)';
-                setTimeout(() => {
-                    inputOtp.style.borderColor = '';
-                    inputOtp.style.boxShadow = '';
-                }, 600);
-            }
-            if (window.SoundFX && typeof window.SoundFX.playClick === 'function') {
-                window.SoundFX.playClick();
-            }
-        }
-
-        function dispararConfettiExito() {
-            if (typeof confetti === 'function') {
-                confetti({
-                    particleCount: 50,
-                    spread: 60,
-                    origin: { y: 0.7 },
-                    colors: ['#E2B357', '#38BDF8', '#10B981', '#3B82F6']
-                });
-            }
-        }
-
-        function autocompletarYAcceder(rolId) {
-            generarOtpDemo();
-            if (rolId === 'ARQUITECTO') {
-                document.getElementById('txtUsuario').value = 'frank.vargas@bcrp.gob.pe';
-                document.getElementById('txtPassword').value = 'Bcrp2026!';
-            } else if (rolId === 'OPERADOR') {
-                document.getElementById('txtUsuario').value = 'operador.noc@bcrp.gob.pe';
-                document.getElementById('txtPassword').value = 'Operador2026!';
-            } else if (rolId === 'AUDITOR') {
-                document.getElementById('txtUsuario').value = 'auditor.zamata@bcrp.gob.pe';
-                document.getElementById('txtPassword').value = 'Auditor2026!';
-            }
-            dispararConfettiExito();
-            procesarLogin(new Event('submit'));
-        }
-
         async function procesarLogin(event) {
             if (event && event.preventDefault) event.preventDefault();
 
@@ -1350,8 +841,6 @@
 
             const email = document.getElementById('txtUsuario').value.trim();
             const pass = document.getElementById('txtPassword').value;
-            const otp = document.getElementById('txtOtp').value.trim();
-
             if (!email || !pass) {
                 if (alertText) alertText.textContent = 'Por favor complete su correo institucional y su contraseña de acceso.';
                 alertBox.classList.add('visible');
@@ -1365,24 +854,21 @@
             btnText.style.display = 'none';
             btnSpinner.style.display = 'inline-flex';
             btnSubmit.disabled = true;
+            btnSubmit.setAttribute('aria-busy', 'true');
 
             try {
-                const rol = await AuthRBAC.iniciarSesion(email, pass, otp);
+                const user = await AuthRBAC.login(email, pass);
                 if (window.SoundFX && typeof window.SoundFX.playSuccess === 'function') {
                     window.SoundFX.playSuccess();
                 }
-                dispararConfettiExito();
-                const destino = sessionStorage.getItem('sigir_redirect_after_login') || 'index.html';
-                sessionStorage.removeItem('sigir_redirect_after_login');
-                setTimeout(() => {
-                    window.location.href = destino;
-                }, 350);
+                window.location.replace(user.debeCambiarPassword ? 'cambiar-password.html' : 'index.html');
             } catch (err) {
                 if (alertText) alertText.textContent = err.message || 'Error de autenticación.';
                 alertBox.classList.add('visible');
                 btnText.style.display = 'inline-flex';
                 btnSpinner.style.display = 'none';
                 btnSubmit.disabled = false;
+                btnSubmit.setAttribute('aria-busy', 'false');
                 if (window.SoundFX && typeof window.SoundFX.playAlert === 'function') {
                     window.SoundFX.playAlert();
                 }

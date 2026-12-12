@@ -6,7 +6,7 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-bcrp_incident_db}
       POSTGRES_USER: ${POSTGRES_USER:-bcrp_admin}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-SecretBcrpPassword2026!}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bcrp_admin} -d ${POSTGRES_DB:-bcrp_incident_db}"]
       interval: 10s
@@ -34,7 +34,10 @@ services:
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-bcrp:5432/${POSTGRES_DB:-bcrp_incident_db}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-bcrp_admin}
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-SecretBcrpPassword2026!}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
+      SIGIR_BOOTSTRAP_ADMIN_EMAIL: ${SIGIR_BOOTSTRAP_ADMIN_EMAIL:-}
+      SIGIR_BOOTSTRAP_ADMIN_PASSWORD: ${SIGIR_BOOTSTRAP_ADMIN_PASSWORD:-}
+      SIGIR_SESSION_COOKIE_SECURE: ${SIGIR_SESSION_COOKIE_SECURE:-true}
       LDAP_URL: ${LDAP_URL:-ldap://ad.bcrp.local:389}
       LDAP_DOMAIN: ${LDAP_DOMAIN:-bcrp.local}
       SIGIR_TELEMETRIA_HABILITADA: ${SIGIR_TELEMETRIA_HABILITADA:-true}
@@ -42,7 +45,7 @@ services:
     volumes:
       - sigir_backend_logs:/app/logs
     ports:
-      - "${BACKEND_PORT:-8080}:8080"
+      - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
     networks:
       - bcrp-network
 
@@ -89,7 +92,7 @@ services:
       POSTGRES_HOST: postgres-bcrp
       POSTGRES_DB: ${POSTGRES_DB:-bcrp_incident_db}
       POSTGRES_USER: ${POSTGRES_USER:-bcrp_admin}
-      PGPASSWORD: ${POSTGRES_PASSWORD:-SecretBcrpPassword2026!}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
       BACKUP_DIR: /backups
       LOG_DIR: /logs
       BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
