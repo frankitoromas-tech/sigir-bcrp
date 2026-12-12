@@ -81,9 +81,12 @@ La autorización se aplica en el backend además de ocultar controles en la inte
 
 ## Interfaz
 
-- Adaptar `login.html` y su JavaScript para login/logout de backend y manejo de sesión/cambio obligatorio.
-- Añadir una vista de usuarios para `ADMIN` con listado y formulario de creación: correo, nombre y rol.
+- Adaptar `login.html` y su JavaScript para login/logout de backend, con correo y contraseña como único paso, errores claros, estado de envío y manejo de sesión/cambio obligatorio.
+- Añadir una vista de usuarios para `ADMIN` con encabezado y acción principal visibles, listado legible, y formulario de creación: correo, nombre y rol.
 - Mostrar la contraseña temporal una sola vez tras crear una cuenta, con aviso para copiarla y entregarla por canal seguro.
+- Hacer visibles los roles/estados y proporcionar estados de carga, lista vacía y error; la lista debe reacomodarse a tarjetas en pantallas estrechas y seguir siendo operable con teclado/lector de pantalla.
+- Al entrar con `debe_cambiar_password`, llevar a una pantalla enfocada en el cambio, explicar por qué se requiere y no mostrar navegación operativa hasta completar el cambio.
+- Mantener la identidad visual existente. La mejora UX se limita a login, cambio obligatorio y administración de cuentas; no reorganiza las otras vistas del NOC.
 - No ofrecer registro público ni botones que autentiquen perfiles de demostración.
 - Eliminar la presentación del token aleatorio como segundo factor.
 
